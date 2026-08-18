@@ -1,0 +1,1275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Finish Line / Recomp</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Work+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #12201B;
+    --surface: #1C2C24;
+    --surface-raised: #24382E;
+    --line: #2E4438;
+    --gold: #E8A548;
+    --moss: #7FA687;
+    --slate: #6C8EAE;
+    --text: #F2EDE1;
+    --text-muted: #8FA396;
+    --alert: #C24C3D;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color: transparent;}
+  html{background:var(--bg);}
+  html,body{margin:0; padding:0; background:var(--bg); color:var(--text); font-family:'Work Sans', sans-serif; overscroll-behavior-y:none; min-height:100%;}
+  body{min-height:100vh; min-height:100dvh;}
+  #app{max-width:480px; margin:0 auto; min-height:100vh; min-height:100dvh; background:var(--bg); display:flex; flex-direction:column; position:relative; padding-bottom:78px; padding-top:env(safe-area-inset-top);}
+  a{color:var(--gold);}
+
+  .eyebrow{font-family:'Space Mono', monospace; font-size:11px; letter-spacing:0.12em; text-transform:uppercase; color:var(--text-muted);}
+  h1,h2,h3{font-family:'Bebas Neue', sans-serif; letter-spacing:0.02em; margin:0;}
+
+  .hero{padding:20px 20px 0 20px; background:var(--bg);}
+  .hero-top{display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:6px;}
+  .hero-title{font-size:28px; line-height:0.95; color:var(--text);}
+  .countdown{text-align:right;}
+  .countdown-num{font-family:'Space Mono',monospace; font-size:26px; color:var(--gold); line-height:1;}
+  .countdown-label{font-size:10px; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.1em;}
+  svg.trail{width:100%; height:auto; display:block; margin-top:10px;}
+
+  .tabbar{position:fixed; bottom:0; left:0; right:0; max-width:480px; margin:0 auto; background:var(--surface); border-top:1px solid var(--line); display:flex; padding:8px 6px calc(8px + env(safe-area-inset-bottom)); z-index:10;}
+  .tab{flex:1; display:flex; flex-direction:column; align-items:center; gap:4px; background:none; border:none; color:var(--text-muted); font-family:'Work Sans'; font-size:11px; padding:6px 2px; cursor:pointer; border-radius:10px;}
+  .tab.active{color:var(--gold);}
+  .tab svg{width:20px; height:20px;}
+
+  .view{padding:18px 20px 24px 20px; display:none; flex:1;}
+  .view.active{display:block;}
+
+  .card{background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:16px; margin-bottom:14px;}
+  .card-title{font-size:22px; color:var(--text);}
+  .phase-tag{display:inline-block; font-family:'Space Mono',monospace; font-size:10px; letter-spacing:0.08em; text-transform:uppercase; color:var(--bg); background:var(--gold); padding:3px 8px; border-radius:20px; margin-bottom:8px; margin-right:6px;}
+  .phase-tag.moss{background:var(--moss);}
+  .phase-tag.alert{background:var(--alert); color:var(--text);}
+  .phase-tag.slate{background:var(--slate); color:var(--text);}
+  .phase-tag.outline{background:none; border:1px solid var(--line); color:var(--text-muted);}
+
+  .cycle-badge{display:inline-flex; align-items:center; gap:4px; font-size:11px; color:var(--text-muted); font-family:'Space Mono',monospace;}
+
+  .exercise{padding:12px 0; border-bottom:1px solid var(--line);}
+  .exercise:last-child{border-bottom:none;}
+  .ex-top{display:flex; align-items:flex-start; gap:12px;}
+  .check{flex-shrink:0; width:24px; height:24px; border-radius:7px; border:2px solid var(--moss); margin-top:2px; display:flex; align-items:center; justify-content:center; cursor:pointer;}
+  .check.done{background:var(--moss);}
+  .check.done::after{content:"✓"; color:var(--bg); font-size:14px; font-weight:bold;}
+  .ex-name{font-weight:600; font-size:15px;}
+  .ex-detail{font-family:'Space Mono',monospace; font-size:12px; color:var(--gold); margin-top:2px;}
+  .ex-name.done, .ex-detail.done-text{text-decoration:line-through; opacity:0.5;}
+  .ex-howto{font-size:11.5px; margin-top:5px; display:inline-block; text-decoration:none; color:var(--slate); border-bottom:1px dotted var(--slate);}
+  .ex-weight-row{display:flex; align-items:center; gap:8px; margin-top:7px; flex-wrap:wrap;}
+  .ex-weight-input{width:82px; background:var(--surface-raised); border:1px solid var(--line); border-radius:8px; padding:6px 8px; color:var(--text); font-family:'Space Mono',monospace; font-size:12px;}
+  .ex-weight-input:focus{outline:none; border-color:var(--gold);}
+  .ex-history-btn{background:none; border:1px solid var(--line); color:var(--text-muted); font-size:11px; padding:5px 10px; border-radius:8px; cursor:pointer;}
+  .ex-history-panel{margin-top:8px; font-size:11.5px; color:var(--text-muted); font-family:'Space Mono',monospace; line-height:1.7;}
+  .ex-remove-btn{background:none; border:1px solid var(--alert); color:var(--alert); font-size:11px; padding:5px 10px; border-radius:8px; cursor:pointer;}
+  .log-add-row{display:flex; gap:8px; margin-top:14px;}
+  .log-add-input{flex:1; background:var(--surface-raised); border:1px solid var(--line); border-radius:8px; padding:9px 10px; color:var(--text); font-family:'Work Sans'; font-size:13px;}
+  .log-add-input:focus{outline:none; border-color:var(--gold);}
+  .log-add-btn{background:var(--gold); color:var(--bg); border:none; border-radius:8px; padding:0 16px; font-weight:600; font-size:13px; cursor:pointer;}
+  .log-select{flex:1; background:var(--surface-raised); border:1px solid var(--line); border-radius:8px; padding:9px 10px; color:var(--text); font-family:'Work Sans'; font-size:13px;}
+  .log-select:focus{outline:none; border-color:var(--gold);}
+  .rep-counter{display:flex; align-items:center; justify-content:center; gap:22px; padding:14px 0;}
+  .rep-btn{width:44px; height:44px; border-radius:50%; border:1px solid var(--moss); background:var(--surface-raised); color:var(--gold); font-size:22px; cursor:pointer;}
+  .rep-count{font-family:'Space Mono',monospace; font-size:18px; color:var(--gold); min-width:90px; text-align:center;}
+
+  .rest-card{text-align:center; padding:30px 16px;}
+  .rest-card .big{font-size:40px; margin-bottom:4px;}
+
+  .week-group{margin-bottom:18px;}
+  .week-group-head{display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;}
+  .week-group-title{font-size:20px;}
+  .week-group-range{font-family:'Space Mono',monospace; font-size:11px; color:var(--text-muted);}
+
+  .day-row{border-bottom:1px solid var(--line); cursor:pointer;}
+  .day-row:last-child{border-bottom:none;}
+  .day-row-main{display:flex; align-items:center; gap:10px; padding:11px 0;}
+  .day-date{width:44px; flex-shrink:0;}
+  .day-date .dname{font-family:'Space Mono',monospace; font-size:10px; color:var(--text-muted); text-transform:uppercase;}
+  .day-date .dnum{font-size:15px; font-weight:600;}
+  .day-date.today .dname, .day-date.today .dnum{color:var(--gold);}
+  .day-dot{width:8px; height:8px; border-radius:50%; flex-shrink:0;}
+  .day-dot.strength{background:var(--gold);}
+  .day-dot.mobility{background:var(--moss);}
+  .day-dot.run{background:var(--slate);}
+  .day-dot.rest{background:var(--line);}
+  .day-dot.race{background:var(--alert);}
+  .day-info{flex:1; min-width:0;}
+  .day-label{font-size:14px;}
+  .day-duration{font-family:'Space Mono',monospace; font-size:11px; color:var(--text-muted);}
+  .day-chevron{color:var(--text-muted); font-size:12px; transition:transform 0.15s;}
+  .day-row.expanded .day-chevron{transform:rotate(90deg);}
+  .day-expand{display:none; padding:0 0 14px 54px;}
+  .day-row.expanded .day-expand{display:block;}
+  .day-note{font-size:12.5px; color:var(--text-muted); line-height:1.5; margin-bottom:8px;}
+
+  .habit-item{display:flex; align-items:center; gap:12px; padding:13px 0; border-bottom:1px solid var(--line);}
+  .habit-item:last-child{border-bottom:none;}
+  .habit-name{flex:1; font-size:15px;}
+  .habit-desc{font-size:12px; color:var(--text-muted); margin-top:2px;}
+
+  .streak-row{display:flex; gap:10px; margin-bottom:14px;}
+  .streak-box{flex:1; background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:14px; text-align:center;}
+  .streak-num{font-family:'Space Mono',monospace; font-size:26px; color:var(--gold);}
+  .streak-label{font-size:10px; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.08em; margin-top:2px;}
+
+  .heat-grid{display:grid; grid-template-columns:repeat(10, 1fr); gap:5px; margin-top:8px;}
+  .heat-cell{aspect-ratio:1; border-radius:4px; background:var(--line);}
+  .heat-cell.lit{background:var(--gold);}
+
+  .goal-row{display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid var(--line); font-size:14px;}
+  .goal-row:last-child{border-bottom:none;}
+  .goal-val{font-family:'Space Mono',monospace; color:var(--gold);}
+
+  p.plan-copy{font-size:13.5px; line-height:1.6; color:var(--text-muted); margin:0 0 10px 0;}
+  .section-label{font-family:'Space Mono',monospace; font-size:11px; text-transform:uppercase; letter-spacing:0.1em; color:var(--moss); margin:18px 0 8px 0;}
+
+  .weigh-row{display:flex; gap:8px; margin-bottom:10px;}
+  .weigh-input{flex:1; background:var(--surface-raised); border:1px solid var(--line); border-radius:10px; padding:10px 12px; color:var(--text); font-family:'Space Mono',monospace; font-size:15px;}
+  .weigh-input:focus{outline:none; border-color:var(--gold);}
+  .weigh-btn{background:var(--gold); color:var(--bg); border:none; border-radius:10px; padding:0 18px; font-family:'Work Sans'; font-weight:600; font-size:14px; cursor:pointer;}
+  .weigh-log-row{display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--line); font-size:13px;}
+  .weigh-log-row:last-child{border-bottom:none;}
+  .weigh-date{color:var(--text-muted); font-family:'Space Mono',monospace; font-size:12px;}
+  .weigh-val{font-family:'Space Mono',monospace;}
+  .weigh-empty{font-size:13px; color:var(--text-muted); text-align:center; padding:10px 0;}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <div class="hero">
+    <div class="hero-top">
+      <div>
+        <div class="eyebrow" id="hero-eyebrow">Loading —</div>
+        <div class="hero-title" id="hero-title">Finish Line /<br>Recomp</div>
+      </div>
+      <div class="countdown">
+        <div class="countdown-num" id="countdown-num">—</div>
+        <div class="countdown-label" id="countdown-label">days out</div>
+      </div>
+    </div>
+    <svg class="trail" viewBox="0 0 440 90" id="trail-svg"></svg>
+  </div>
+
+  <div class="view active" id="view-today">
+    <div id="today-content"></div>
+  </div>
+
+  <div class="view" id="view-ahead">
+    <h2 class="card-title" style="margin-bottom:14px;">What's Coming</h2>
+    <div id="ahead-content"></div>
+  </div>
+
+  <div class="view" id="view-habits">
+    <h2 class="card-title" style="margin-bottom:12px;">Habits</h2>
+    <div class="streak-row">
+      <div class="streak-box"><div class="streak-num" id="streak-current">0</div><div class="streak-label">Day streak</div></div>
+      <div class="streak-box"><div class="streak-num" id="streak-best">0</div><div class="streak-label">Best streak</div></div>
+    </div>
+    <div class="card" id="habit-list"></div>
+
+    <div class="section-label">Weekly weigh-in</div>
+    <div class="card">
+      <div class="weigh-row">
+        <input type="number" step="0.1" class="weigh-input" id="weigh-input" placeholder="Weight (lb)">
+        <button class="weigh-btn" id="weigh-save">Log</button>
+      </div>
+      <div id="weigh-log"></div>
+    </div>
+
+    <div class="section-label">Last 30 days</div>
+    <div class="card"><div class="heat-grid" id="heat-grid"></div></div>
+
+    <div class="section-label">Carry progress forward</div>
+    <div class="card">
+      <p class="plan-copy" style="margin-bottom:10px;">If you get an updated version of this app, tap below, copy the text, and paste it to Claude — it'll pick up right where you left off.</p>
+      <button class="weigh-btn" id="export-btn" style="width:100%; padding:12px 0; margin-bottom:10px;">Export my progress</button>
+      <textarea id="export-output" readonly style="display:none; width:100%; min-height:140px; background:var(--surface-raised); border:1px solid var(--line); border-radius:10px; color:var(--text); font-family:'Space Mono',monospace; font-size:11px; padding:10px; margin-bottom:8px;"></textarea>
+      <button class="weigh-btn" id="copy-btn" style="display:none; width:100%; padding:10px 0;">Copy to clipboard</button>
+    </div>
+  </div>
+
+  <div class="view" id="view-plan">
+    <h2 class="card-title" style="margin-bottom:4px;">The Plan</h2>
+    <p class="plan-copy">Built from your body comp assessment, trainer notes, your own race schedule, and your cycle.</p>
+
+    <div class="section-label">Your numbers</div>
+    <div class="card">
+      <div class="goal-row"><span>Current weight</span><span class="goal-val">139 lb</span></div>
+      <div class="goal-row"><span>Body fat</span><span class="goal-val">30.5%</span></div>
+      <div class="goal-row"><span>Skeletal muscle mass</span><span class="goal-val">53.4 lb — very good</span></div>
+      <div class="goal-row"><span>Ultra goal</span><span class="goal-val">≤ 130 lb, finish healthy</span></div>
+      <div class="goal-row"><span>Recomp goal</span><span class="goal-val">127 lb, lean & strong</span></div>
+    </div>
+
+    <div class="section-label">StairMaster levels</div>
+    <div class="card">
+      <div class="goal-row"><span>Level 8-9</span><span class="goal-val">cruise pace, sustainable</span></div>
+      <div class="goal-row"><span>Level 10-11</span><span class="goal-val">comfortably hard, tempo</span></div>
+      <div class="goal-row"><span>Level 12</span><span class="goal-val">hard, interval-only effort</span></div>
+      <p class="plan-copy" style="margin-top:10px;">Calibrated off your known level 8 cruise pace (sustainable for a 60-min block). Everything above that is relative — 10-11 should feel like a controlled push, 12 should feel hard enough that you're glad it's only 3 minutes.</p>
+    </div>
+
+    <div class="section-label">Cycle-aware notes</div>
+    <div class="card">
+      <div class="goal-row"><span>Jul 11–18 · Follicular</span><span class="goal-val">energy rising</span></div>
+      <div class="goal-row"><span>Jul 19–21 · Ovulation</span><span class="goal-val">peak window</span></div>
+      <div class="goal-row"><span>Jul 22–Aug 2 · Luteal</span><span class="goal-val">expect more effort</span></div>
+      <div class="goal-row"><span>Aug 3–8 · Period</span><span class="goal-val">taper tail + race</span></div>
+      <p class="plan-copy" style="margin-top:10px;">Your goal-pace long run on Jul 19 lands right at ovulation — good timing, you'll likely feel strongest there. The taper's back half (luteal, then your period through race day) is when energy and glycogen access naturally dip. That's already a lower-volume window, so lean into extra carbs, iron-rich food, and electrolytes, and give yourself permission to adjust pace by feel on Aug 8. None of this changes your fitness — it's just real physiology worth planning around.</p>
+    </div>
+
+    <div class="section-label">Phase 1 — Finish Strong</div>
+    <div class="card">
+      <span class="phase-tag">Now → Aug 8</span>
+      <p class="plan-copy">Your run schedule stays exactly as you built it. I've layered in the strength/mobility sessions with exercises, and volume steps down through taper so you arrive fresh. Weight loss takes a back seat to showing up strong and uninjured.</p>
+    </div>
+
+    <div class="section-label">Phase 2 — Recovery + Recomp</div>
+    <div class="card">
+      <span class="phase-tag moss">Aug 9 onward</span>
+      <p class="plan-copy">One easy recovery week, then a 4-day full-body split that trains your upper body properly, keeps hamstrings/hips/ankles in the program, and progressively overloads. Paired with a modest calorie deficit and a protein target around 0.7–1g per pound of bodyweight — this is body recomposition, losing fat while holding onto the muscle you've already built. Worth looping your trainer in on nutrition specifics.</p>
+    </div>
+  </div>
+
+  <div class="tabbar">
+    <button class="tab active" data-view="today">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+      Today
+    </button>
+    <button class="tab" data-view="ahead">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+      Ahead
+    </button>
+    <button class="tab" data-view="habits">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
+      Habits
+    </button>
+    <button class="tab" data-view="plan">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V5a2 2 0 012-2h9l5 5v11a2 2 0 01-2 2H6a2 2 0 01-2-2z"/><path d="M13 3v5h5"/></svg>
+      Plan
+    </button>
+  </div>
+</div>
+
+<script>
+/* ---------- DATES ---------- */
+const RACE_DATE = new Date(2026, 7, 8);
+const RECOVERY_START = new Date(2026, 7, 9);
+const RECOMP_START = new Date(2026, 7, 17); // Monday, so GoodSweat Week 1 Lower Body 1 starts on a Monday
+const PERIOD1 = [new Date(2026,6,6), new Date(2026,6,10)];
+const OVULATION = [new Date(2026,6,19), new Date(2026,6,21)];
+const FOLLICULAR = [new Date(2026,6,11), new Date(2026,6,18)];
+const LUTEAL = [new Date(2026,6,22), new Date(2026,7,2)];
+const PERIOD2 = [new Date(2026,7,3), new Date(2026,7,8)];
+
+function dstr(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,'0')+"-"+String(d.getDate()).padStart(2,'0'); }
+function stripTime(d){ return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+const today = stripTime(new Date());
+const todayKey = dstr(today);
+function daysBetween(a,b){ return Math.round((stripTime(b) - stripTime(a)) / 86400000); }
+function inRange(d, range){ return d >= range[0] && d <= range[1]; }
+
+function cyclePhase(d){
+  if (inRange(d, PERIOD1)) return {key:'period', label:'Period', icon:'🌙'};
+  if (inRange(d, FOLLICULAR)) return {key:'follicular', label:'Follicular', icon:'🌱'};
+  if (inRange(d, OVULATION)) return {key:'ovulation', label:'Ovulation', icon:'⚡'};
+  if (inRange(d, LUTEAL)) return {key:'luteal', label:'Luteal', icon:'🍂'};
+  if (inRange(d, PERIOD2)) return {key:'period', label:'Period', icon:'🌙'};
+  return null;
+}
+
+/* ---------- EXERCISE LIBRARY ---------- */
+function howto(name){
+  return `https://www.youtube.com/results?search_query=${encodeURIComponent(name + " exercise proper form how to")}`;
+}
+const EX = {
+  GLUTE_HAM: { label:"Glutes + Hamstrings + Step Downs + Split Squats", type:"strength",
+    cue:"Control the eccentric on the step-downs and split squats — that's what saves your legs on Larrabee's downhills.",
+    exercises:[
+      ["Single-leg Romanian deadlift","3 x 8 each leg", true],
+      ["Weighted hip thrust","3 x 10", true],
+      ["Eccentric step-downs","3 x 8 each leg, 3-count lower", false],
+      ["Bulgarian split squat","3 x 8 each leg", true],
+      ["Standing single-leg calf raise","3 x 15 each leg", false],
+    ]},
+  CORE_UPPER: { label:"Core + Upper Body", type:"strength",
+    cue:"Your trainer flagged upper body as the weak link — small consistent doses here add up.",
+    exercises:[
+      ["Push-ups (or DB bench press)","3 x 10", true],
+      ["Bent-over DB row","3 x 10 each arm", true],
+      ["Standing overhead press","3 x 10", true],
+      ["Plank with shoulder tap","3 x 30 sec", false],
+      ["Dead bug","2 x 12", false],
+    ]},
+  LOWER_STEPDOWNS: { label:"Lower Body + Step Downs", type:"strength",
+    cue:"Single-leg stability is downhill insurance.",
+    exercises:[
+      ["Eccentric step-downs","3 x 8 each leg", false],
+      ["Walking lunges","3 x 10 each leg", true],
+      ["Lateral band walks","3 x 10 each side", false],
+      ["Standing calf raise","3 x 12", false],
+    ]},
+  CORE_POSTERIOR: { label:"Core + Posterior Chain", type:"strength",
+    cue:"Hamstrings, glutes, and core — the chain that holds your form together late in a long run.",
+    exercises:[
+      ["Romanian deadlift","3 x 8", true],
+      ["Glute bridge","3 x 12", false],
+      ["Plank","3 x 30-45 sec", false],
+      ["Side plank","2 x 30 sec / side", false],
+      ["Bird dog","2 x 10 / side", false],
+    ]},
+  CORE_POSTERIOR_LIGHT: { label:"Core + Posterior Chain (Light)", type:"strength",
+    cue:"Taper volume — same patterns, lighter load, no lingering soreness.",
+    exercises:[
+      ["Bodyweight RDL","2 x 8", false],
+      ["Glute bridge","2 x 12", false],
+      ["Plank","2 x 30 sec", false],
+      ["Bird dog","2 x 8 / side", false],
+    ]},
+  LIGHT_FULL: { label:"Light Full Body", type:"strength",
+    cue:"Taper mode — stay sharp, don't create fatigue.",
+    exercises:[
+      ["Bodyweight RDL","2 x 8", false],
+      ["Incline push-up","2 x 8", false],
+      ["Band row","2 x 10", false],
+      ["Standing calf raise","2 x 12", false],
+    ]},
+  CORE_ONLY: { label:"Core Only", type:"strength",
+    cue:"Race week — just enough to stay activated.",
+    exercises:[
+      ["Plank","2 x 30 sec", false],
+      ["Dead bug","2 x 10", false],
+      ["Bird dog","2 x 8 / side", false],
+    ]},
+  MOBILITY_FLOW: { label:"Mobility Flow", type:"mobility",
+    cue:"10-20 minutes for your hips — do it any time they feel locked up.",
+    exercises:[
+      ["Couch stretch","60 sec / side", false],
+      ["90/90 hip switch flow","8 reps", false],
+      ["World's greatest stretch","5 / side", false],
+      ["Ankle circles + alphabet","1 min / side", false],
+    ]},
+  RECOVERY_MOB: { label:"Recovery / Mobility", type:"mobility",
+    cue:"Gentle movement — let the week's work absorb.",
+    exercises:[
+      ["Easy walk","10-15 min", false],
+      ["Foam roll — quads, calves, IT band","10 min", false],
+      ["90/90 hip flow","5 min", false],
+    ]},
+};
+
+/* ---------- EXPLICIT SCHEDULE: Jul 8 - Aug 8 ---------- */
+const SCHEDULE = {};
+function addRun(date, label, duration, note, extra){ SCHEDULE[dstr(date)] = Object.assign({type:'run', label, duration, note}, extra||{}); }
+function addStrength(date, exKey, duration){ SCHEDULE[dstr(date)] = {type:'strength', exKey, duration}; }
+function addMobility(date, exKey, duration){ SCHEDULE[dstr(date)] = {type:'mobility', exKey, duration}; }
+function addRest(date){ SCHEDULE[dstr(date)] = {type:'rest', label:'Rest Day'}; }
+const D = (y,m,d)=> new Date(y,m-1,d);
+
+addMobility(D(2026,7,8), 'MOBILITY_FLOW', '15 min');
+addStrength(D(2026,7,9), 'CORE_UPPER', '30 min');
+addMobility(D(2026,7,10), 'MOBILITY_FLOW', '15 min');
+addRest(D(2026,7,11));
+
+addRun(D(2026,7,12), 'Combo Long Run', '4 hr (~21-22 mi)',
+  'Fuel every 45-60 min and hydrate throughout — your longest combo day before taper.',
+  { segments: [
+    {label:'Run', detail:'1 hr — easy, conversational pace'},
+    {label:'StairMaster', detail:'1 hr — Level 10-11 (a notch above your cruise pace, comfortably hard)'},
+    {label:'Run', detail:'1 hr 20 min — easy, conversational pace'},
+    {label:'StairMaster', detail:'20 min — Level 8-9 (your steady cruise pace)'},
+  ]});
+addRun(D(2026,7,13), 'Easy Outdoor Run', '45 min');
+addStrength(D(2026,7,14), 'GLUTE_HAM', '50 min');
+addRun(D(2026,7,15), 'Outdoor Tempo', '30 min');
+addStrength(D(2026,7,16), 'CORE_UPPER', '30 min');
+addMobility(D(2026,7,17), 'MOBILITY_FLOW', '20 min');
+addRest(D(2026,7,18));
+
+addRun(D(2026,7,19), 'Long Run', '4 hr (~22-23 mi)', 'Last 45 min at goal pace. This lands right at ovulation, likely your strongest window.');
+addRun(D(2026,7,20), 'Easy Outdoor Run', '40 min');
+addStrength(D(2026,7,21), 'LOWER_STEPDOWNS', '30 min');
+addRun(D(2026,7,22), 'StairMaster', '55 min', 'Level 10-11 — steady, comfortably hard effort above your cruise pace. Building climbing-specific strength for Larrabee, not a max effort.');
+addStrength(D(2026,7,23), 'CORE_POSTERIOR', '30 min');
+addRun(D(2026,7,24), 'Easy Jog', '25 min');
+addMobility(D(2026,7,25), 'RECOVERY_MOB', '20 min');
+
+addRun(D(2026,7,26), 'Long Run', '2 hr 45 min');
+addRun(D(2026,7,27), 'Easy Outdoor Run', '40 min');
+addStrength(D(2026,7,28), 'LIGHT_FULL', '20-25 min');
+addRun(D(2026,7,29), 'Uphill Intervals', '8 x 3 min', 'Level 12 — hard, sustained climbing effort. Recover ~1-2 min at Level 4-5 (easy) between reps.', { repTarget: 8 });
+addStrength(D(2026,7,30), 'CORE_POSTERIOR_LIGHT', '20-25 min');
+addRun(D(2026,7,31), 'Easy Jog', '15-20 min');
+addMobility(D(2026,8,1), 'RECOVERY_MOB', '20 min');
+
+addRun(D(2026,8,2), 'Easy Run', '20 min', 'Final legs activation');
+addRun(D(2026,8,3), 'Easy Outdoor Run', '35 min');
+addStrength(D(2026,8,4), 'LIGHT_FULL', '20-25 min');
+addRun(D(2026,8,5), 'Easy Jog', '20 min');
+addStrength(D(2026,8,6), 'CORE_ONLY', '15-20 min');
+addRun(D(2026,8,7), 'Easy Jog + Strides', '15 min + 4x20sec strides');
+SCHEDULE[dstr(D(2026,8,8))] = {type:'race', label:'Larrabee Lakes 50K'};
+
+for(let i=9;i<=16;i++){
+  addMobility(D(2026,8,i), 'RECOVERY_MOB', i<=10 ? 'Full rest' : '15-20 min');
+}
+
+/* GoodSweat Strength guide — page numbers for each day type, per guide week (1-8).
+   These are page references only (for you to flip to in your own copy), not content. */
+const GOODSWEAT_PAGES = {
+  1: {lower1:22, pull:24, push:27, lower2:29, cardio:31},
+  2: {lower1:37, pull:40, push:43, lower2:45, cardio:47},
+  3: {lower1:53, pull:56, push:59, lower2:61, cardio:63},
+  4: {lower1:67, pull:70, push:73, lower2:75, cardio:77},
+  5: {lower1:83, pull:86, push:89, lower2:91, cardio:93},
+  6: {lower1:101, pull:104, push:107, lower2:109, cardio:111},
+  7: {lower1:116, pull:119, push:122, lower2:124, cardio:126},
+  8: {lower1:135, pull:132, push:138, lower2:140, cardio:142},
+};
+
+function recompDayFor(d){
+  const wd = d.getDay(); // 0=Sun..6=Sat
+  const weekIndex0 = Math.floor(daysBetween(RECOMP_START, d) / 7);
+  const guideWeek = ((weekIndex0 % 8) + 8) % 8 + 1; // cycles 1-8, repeats
+  const pages = GOODSWEAT_PAGES[guideWeek];
+
+  if (wd === 0) return {type:'rest', label:'Rest Day'};
+  if (wd === 3) return {type:'run', label:'Run Club', duration:'', note:'Your cardio day — run club.'};
+
+  const dayMap = {
+    1: {label:'Lower Body 1', page: pages.lower1},
+    2: {label:'Pull Day', page: pages.pull},
+    4: {label:'Push Day', page: pages.push},
+    5: {label:'Lower Body 2', page: pages.lower2},
+    6: {label:'Cardio & Core', page: pages.cardio},
+  };
+  const info = dayMap[wd];
+  return {
+    type:'log',
+    label: info.label,
+    duration:'',
+    note: `GoodSweat Strength — Week ${guideWeek}, p.${info.page}. Follow the workout in your own copy, then log what you did below${wd===6 ? ' (or log Run Club if that\'s what you did instead)' : ''}.`
+  };
+}
+
+function scheduleFor(d){
+  const key = dstr(d);
+  if (SCHEDULE[key]) return SCHEDULE[key];
+  if (d >= RECOMP_START) return recompDayFor(d);
+  return {type:'rest', label:'Rest Day'};
+}
+
+function phaseLabelFor(d){
+  if (d <= D(2026,7,25)) return {text:'Phase 1 · Build', cls:''};
+  if (d <= D(2026,8,1)) return {text:'Phase 1 · Taper', cls:'slate'};
+  if (d <= RACE_DATE) return {text:'Phase 1 · Race Week', cls:'alert'};
+  if (d < RECOMP_START) return {text:'Phase 2 · Recovery', cls:'moss'};
+  return {text:'Phase 2 · Recomp', cls:'moss'};
+}
+
+/* ---------- STORAGE ---------- */
+/* Uses localStorage so this works standalone on your phone (Add to Home
+   Screen) with no Claude login needed. Data lives only on this device. */
+const STORE_PREFIX = 'larrabee-tracker:';
+function localGet(key){
+  try{ const v = localStorage.getItem(STORE_PREFIX+key); return v ? JSON.parse(v) : null; }catch(e){ return null; }
+}
+function localSet(key, value){
+  try{ localStorage.setItem(STORE_PREFIX+key, JSON.stringify(value)); }catch(e){ console.error(e); }
+}
+async function getCheckins(dateKey){
+  return localGet('checkins:'+dateKey) || {};
+}
+async function setCheckins(dateKey, obj){
+  localSet('checkins:'+dateKey, obj);
+}
+async function getHabits(dateKey){
+  return localGet('habits:'+dateKey) || {};
+}
+async function setHabits(dateKey, obj){
+  localSet('habits:'+dateKey, obj);
+}
+async function getWeightLog(){
+  return localGet('weightlog') || [];
+}
+async function saveWeightLog(log){
+  localSet('weightlog', log);
+}
+
+/* ---------- HERO ---------- */
+function renderHero(){
+  const daysToRace = daysBetween(today, RACE_DATE);
+  const eyebrow = document.getElementById('hero-eyebrow');
+  const title = document.getElementById('hero-title');
+  const num = document.getElementById('countdown-num');
+  const label = document.getElementById('countdown-label');
+  const isPost = today > RACE_DATE;
+
+  if (isPost){
+    eyebrow.textContent = "POST-RACE";
+    title.innerHTML = "Body Recomp<br>Phase";
+    num.textContent = daysBetween(RACE_DATE, today);
+    label.textContent = "days since race";
+  } else if (todayKey === dstr(RACE_DATE)) {
+    eyebrow.textContent = "TODAY'S THE DAY";
+    title.innerHTML = "Larrabee<br>Lakes 50K";
+    num.textContent = "🏁";
+    label.textContent = "race day";
+  } else {
+    eyebrow.textContent = phaseLabelFor(today).text.toUpperCase();
+    title.innerHTML = "Finish Line<br>Countdown";
+    num.textContent = daysToRace;
+    label.textContent = "days to race";
+  }
+  renderTrail(isPost);
+}
+
+function renderTrail(isPost){
+  const svg = document.getElementById('trail-svg');
+  const w = 440, h = 90;
+  const peakX = w * 0.62;
+  const pts = [[0,78],[peakX*0.35,60],[peakX*0.7,45],[peakX,12],
+    [peakX+(w-peakX)*0.2,40],[peakX+(w-peakX)*0.4,55],[peakX+(w-peakX)*0.6,38],[peakX+(w-peakX)*0.8,58],[w,44]];
+  const path = "M " + pts.map(p=>p[0].toFixed(1)+" "+p[1].toFixed(1)).join(" L ");
+  const areaPath = path + ` L ${w} ${h} L 0 ${h} Z`;
+  let markerX;
+  if (isPost){
+    const t = Math.min(daysBetween(RACE_DATE, today) / 40, 1);
+    markerX = peakX + (w - peakX) * t;
+  } else {
+    const buildSpan = daysBetween(D(2026,7,8), RACE_DATE);
+    const t = Math.min(daysBetween(D(2026,7,8), today) / buildSpan, 1);
+    markerX = t * peakX;
+  }
+  function yAt(x){
+    for(let i=0;i<pts.length-1;i++){
+      const [x1,y1]=pts[i], [x2,y2]=pts[i+1];
+      if (x>=x1 && x<=x2){ const t=(x-x1)/(x2-x1); return y1+(y2-y1)*t; }
+    }
+    return pts[pts.length-1][1];
+  }
+  svg.innerHTML = `
+    <defs><linearGradient id="trailFill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#E8A548" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#E8A548" stop-opacity="0"/>
+    </linearGradient></defs>
+    <path d="${areaPath}" fill="url(#trailFill)"/>
+    <path d="${path}" fill="none" stroke="#E8A548" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <line x1="${peakX}" y1="12" x2="${peakX}" y2="${h}" stroke="#7FA687" stroke-width="1" stroke-dasharray="2,3" opacity="0.6"/>
+    <circle cx="${markerX}" cy="${yAt(markerX)}" r="5" fill="#F2EDE1" stroke="#12201B" stroke-width="2"/>
+  `;
+}
+
+/* ---------- EXERCISE RENDERING ---------- */
+async function exercisesHtml(dateKey, exKey){
+  const w = EX[exKey];
+  const checkins = await getCheckins(dateKey);
+  return w.exercises.map((ex,i)=>{
+    const name = ex[0];
+    const isWeighted = !!ex[2];
+    const state = checkins[name] || {};
+    const done = !!state.done;
+    const weight = state.weight || '';
+    const safeId = (dateKey+'_'+name).replace(/[^a-zA-Z0-9]/g,'_');
+    const weightInputHtml = isWeighted
+      ? `<input type="number" step="0.5" class="ex-weight-input" placeholder="lb used" value="${weight}" data-datekey="${dateKey}" data-name="${name}">
+         <button class="ex-history-btn" data-name="${name}" data-panel="hist_${safeId}">History</button>`
+      : '';
+    return `
+      <div class="exercise">
+        <div class="ex-top">
+          <div class="check ${done?'done':''}" data-datekey="${dateKey}" data-name="${name}"></div>
+          <div style="flex:1;">
+            <div class="ex-name ${done?'done':''}">${name}</div>
+            <div class="ex-detail ${done?'done-text':''}">${ex[1]}</div>
+            <div class="ex-weight-row">
+              ${weightInputHtml}
+              <a class="ex-howto" href="${howto(name)}" target="_blank" rel="noopener">See how it's done</a>
+            </div>
+            ${isWeighted ? `<div class="ex-history-panel" id="hist_${safeId}" style="display:none;"></div>` : ''}
+          </div>
+        </div>
+      </div>`;
+  }).join("");
+}
+
+async function getExerciseHistory(name){
+  const prefix = STORE_PREFIX + 'checkins:';
+  const entries = [];
+  for (const key of Object.keys(localStorage)){
+    if (!key.startsWith(prefix)) continue;
+    const dateKey = key.slice(prefix.length);
+    let obj;
+    try{ obj = JSON.parse(localStorage.getItem(key)); }catch(e){ continue; }
+    if (obj && obj[name] && obj[name].weight){
+      entries.push({date: dateKey, weight: obj[name].weight});
+    }
+  }
+  entries.sort((a,b)=> a.date.localeCompare(b.date));
+  return entries;
+}
+
+function historyPanelHtml(hist){
+  if (hist.length === 0) return `<span style="color:var(--text-muted);">No weights logged yet</span>`;
+  const recent = hist.slice(-8);
+  return recent.map((e,i)=>{
+    let arrow = '';
+    if (i > 0){
+      const prev = parseFloat(recent[i-1].weight), cur = parseFloat(e.weight);
+      if (cur > prev) arrow = ' ▲'; else if (cur < prev) arrow = ' ▼';
+    }
+    return `<div>${e.date}: ${e.weight} lb${arrow}</div>`;
+  }).join('');
+}
+
+/* GoodSweat Strength — exercise name pools per day type, pulled from your PDF.
+   Names only (standard exercise terminology), not the guide's sets/reps/sequencing/cues. */
+const GOODSWEAT_EXERCISES = {
+  'Lower Body 1': [
+    ['Back squats', true], ['DB deadlifts', true], ['Weighted hip thrusts', true],
+    ['DB reverse lunges', true], ['Squat curl to press', true], ['Banded hamstring curl', false],
+    ['Single leg squats', false], ['Fire hydrants', false], ['Bodyweight jump squats', false],
+  ],
+  'Lower Body 2': [
+    ['Sumo deadlifts', true], ['Goblet pulse squats', true], ['Bulgarian split squats', true],
+    ['Single leg deadlifts', true], ['Weighted step-ups', true], ['DB lateral lunge', true],
+    ['Weighted sumo squats', true], ['Cable kickbacks', true], ['Static split squat', false],
+    ['Banded glute bridge', false],
+  ],
+  'Pull Day': [
+    ['Single arm bent-over row', true], ['DB or cable bicep curls', true], ['Cable pulldowns (neutral grip)', true],
+    ['Upright row', true], ['Cable face pull', true], ['DB hammer curl', true],
+    ['Bent-over rows', true], ['DB curl to Y press', true], ['Banded pull-aparts', false],
+    ['Pull-ups (assisted)', false],
+  ],
+  'Push Day': [
+    ['DB bench press', true], ['DB overhead press', true], ['Lateral raise', true],
+    ['Overhead DB or cable tricep extension', true], ['DB or cable chest fly', true], ['Incline DB bench press', true],
+    ['Arnold press', true], ['Leaning lateral raise', true], ['Seated narrow grip press', true],
+    ['DB front raises', true], ['Tricep dips on bench', false], ['Deadbug', false],
+  ],
+  'Cardio & Core': [
+    ['Mountain climbers', false], ['Jumping jacks', false], ['High knees', false],
+    ['Plank jacks', false], ['Deadbug', false], ['Burpees', false],
+    ['Ice skaters', false], ['Side plank dips', false], ['Rolling side plank', false],
+    ['Forearm plank hold', false], ['Weighted suitcase carry', true], ['Weighted step-ups', true],
+    ['Russian twist', false], ['Reverse lunge to high knee drive', false],
+    ['Treadmill incline walk', false], ['Treadmill sprints', false],
+  ],
+};
+
+/* ---------- FREE-FORM LOG (for GoodSweat recomp days — pick from the book's exercise pool) ---------- */
+async function logBodyHtml(dateKey, dayLabel){
+  const c = await getCheckins(dateKey);
+  const order = c._order || [];
+  const rows = order.map(name => {
+    const state = c[name] || {};
+    const done = !!state.done;
+    const weight = state.weight || '';
+    const safeId = (dateKey+'_'+name).replace(/[^a-zA-Z0-9]/g,'_');
+    return `
+      <div class="exercise">
+        <div class="ex-top">
+          <div class="check ${done?'done':''}" data-datekey="${dateKey}" data-name="${name}"></div>
+          <div style="flex:1;">
+            <div class="ex-name ${done?'done':''}">${name}</div>
+            <div class="ex-weight-row">
+              <input type="number" step="0.5" class="ex-weight-input" placeholder="lb used" value="${weight}" data-datekey="${dateKey}" data-name="${name}">
+              <button class="ex-history-btn" data-name="${name}" data-panel="hist_${safeId}">History</button>
+              <button class="ex-remove-btn" data-datekey="${dateKey}" data-name="${name}">Remove</button>
+            </div>
+            <div class="ex-history-panel" id="hist_${safeId}" style="display:none;"></div>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+
+  const pool = GOODSWEAT_EXERCISES[dayLabel] || [];
+  const options = pool.map(([name]) => `<option value="${name}">${name}</option>`).join('');
+  const pickerRow = pool.length ? `
+    <div class="log-add-row">
+      <select class="log-select" data-datekey="${dateKey}">
+        <option value="">Choose an exercise…</option>
+        ${options}
+      </select>
+      <button class="log-add-btn" data-datekey="${dateKey}" data-source="select">+ Add</button>
+    </div>` : '';
+  const typeRow = `
+    <div class="log-add-row">
+      <input type="text" class="log-add-input" placeholder="Or type your own…" data-datekey="${dateKey}">
+      <button class="log-add-btn" data-datekey="${dateKey}" data-source="input">+ Add</button>
+    </div>`;
+  return rows + pickerRow + typeRow;
+}
+
+function wireLogBody(container){
+  container.querySelectorAll('.check[data-name]').forEach(el=>{
+    el.addEventListener('click', async ()=>{
+      const dk = el.dataset.datekey, name = el.dataset.name;
+      const c = await getCheckins(dk);
+      c[name] = c[name] || {};
+      c[name].done = !c[name].done;
+      await setCheckins(dk, c);
+      renderToday(); renderAhead();
+    });
+  });
+  container.querySelectorAll('.ex-weight-input').forEach(el=>{
+    el.addEventListener('change', async ()=>{
+      const dk = el.dataset.datekey, name = el.dataset.name;
+      const c = await getCheckins(dk);
+      c[name] = c[name] || {};
+      c[name].weight = el.value;
+      await setCheckins(dk, c);
+    });
+  });
+  container.querySelectorAll('.ex-history-btn').forEach(el=>{
+    el.addEventListener('click', async ()=>{
+      const name = el.dataset.name;
+      const panel = document.getElementById(el.dataset.panel);
+      if (panel.style.display === 'block'){ panel.style.display = 'none'; return; }
+      panel.innerHTML = historyPanelHtml(await getExerciseHistory(name));
+      panel.style.display = 'block';
+    });
+  });
+  container.querySelectorAll('.ex-remove-btn').forEach(el=>{
+    el.addEventListener('click', async ()=>{
+      const dk = el.dataset.datekey, name = el.dataset.name;
+      const c = await getCheckins(dk);
+      c._order = (c._order || []).filter(n => n !== name);
+      delete c[name];
+      await setCheckins(dk, c);
+      renderToday(); renderAhead();
+    });
+  });
+  container.querySelectorAll('.log-add-btn').forEach(el=>{
+    el.addEventListener('click', async ()=>{
+      const dk = el.dataset.datekey;
+      let name = '';
+      if (el.dataset.source === 'select'){
+        const sel = container.querySelector(`.log-select[data-datekey="${dk}"]`);
+        name = (sel.value || '').trim();
+      } else {
+        const input = container.querySelector(`.log-add-input[data-datekey="${dk}"]`);
+        name = (input.value || '').trim();
+      }
+      if (!name) return;
+      const c = await getCheckins(dk);
+      c._order = c._order || [];
+      if (!c._order.includes(name)) c._order.push(name);
+      c[name] = c[name] || {done:false, weight:''};
+      await setCheckins(dk, c);
+      renderToday(); renderAhead();
+    });
+  });
+}
+
+function wireExerciseChecks(container){
+  container.querySelectorAll('.check[data-name]').forEach(el=>{
+    el.addEventListener('click', async ()=>{
+      const dk = el.dataset.datekey, name = el.dataset.name;
+      const c = await getCheckins(dk);
+      c[name] = c[name] || {};
+      c[name].done = !c[name].done;
+      await setCheckins(dk, c);
+      renderToday();
+      renderAhead();
+    });
+  });
+  container.querySelectorAll('.ex-weight-input').forEach(el=>{
+    el.addEventListener('change', async ()=>{
+      const dk = el.dataset.datekey, name = el.dataset.name;
+      const c = await getCheckins(dk);
+      c[name] = c[name] || {};
+      c[name].weight = el.value;
+      await setCheckins(dk, c);
+    });
+  });
+  container.querySelectorAll('.ex-history-btn').forEach(el=>{
+    el.addEventListener('click', async ()=>{
+      const name = el.dataset.name;
+      const panel = document.getElementById(el.dataset.panel);
+      if (panel.style.display === 'block'){ panel.style.display = 'none'; return; }
+      const hist = await getExerciseHistory(name);
+      if (hist.length === 0){
+        panel.innerHTML = `<span style="color:var(--text-muted);">No weights logged yet</span>`;
+      } else {
+        const recent = hist.slice(-8);
+        panel.innerHTML = recent.map((e,i)=>{
+          let arrow = '';
+          if (i > 0){
+            const prev = parseFloat(recent[i-1].weight), cur = parseFloat(e.weight);
+            if (cur > prev) arrow = ' ▲'; else if (cur < prev) arrow = ' ▼';
+          }
+          return `<div>${e.date}: ${e.weight} lb${arrow}</div>`;
+        }).join('');
+      }
+      panel.style.display = 'block';
+    });
+  });
+}
+
+/* ---------- RUN BODY (segments / rep counters / simple complete) ---------- */
+async function runBodyHtml(dateKey, sched){
+  const checkins = await getCheckins(dateKey);
+  if (sched.segments){
+    const segState = checkins.segments || {};
+    return sched.segments.map((seg,i)=>{
+      const done = !!segState[i];
+      return `<div class="exercise">
+        <div class="ex-top">
+          <div class="check ${done?'done':''}" data-seg="${i}" data-datekey="${dateKey}"></div>
+          <div><div class="ex-name ${done?'done':''}">${seg.label}</div><div class="ex-detail ${done?'done-text':''}">${seg.detail}</div></div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+  if (sched.repTarget){
+    const reps = checkins.reps || 0;
+    return `<div class="rep-counter">
+      <button class="rep-btn" data-delta="-1" data-datekey="${dateKey}">−</button>
+      <div class="rep-count">${reps} / ${sched.repTarget} reps</div>
+      <button class="rep-btn" data-delta="1" data-datekey="${dateKey}">+</button>
+    </div>`;
+  }
+  const done = !!checkins['run'];
+  return `<div class="exercise">
+    <div class="ex-top">
+      <div class="check ${done?'done':''}" data-rundone="1" data-datekey="${dateKey}"></div>
+      <div class="ex-name ${done?'done':''}">Mark this run complete</div>
+    </div>
+  </div>`;
+}
+
+function wireRunBody(container, sched){
+  container.querySelectorAll('.check[data-seg]').forEach(el=>{
+    el.addEventListener('click', async ()=>{
+      const dk = el.dataset.datekey, i = el.dataset.seg;
+      const c = await getCheckins(dk);
+      c.segments = c.segments || {};
+      c.segments[i] = !c.segments[i];
+      await setCheckins(dk, c);
+      renderToday(); renderAhead();
+    });
+  });
+  container.querySelectorAll('.check[data-rundone]').forEach(el=>{
+    el.addEventListener('click', async ()=>{
+      const dk = el.dataset.datekey;
+      const c = await getCheckins(dk);
+      c['run'] = !c['run'];
+      await setCheckins(dk, c);
+      renderToday(); renderAhead();
+    });
+  });
+  container.querySelectorAll('.rep-btn').forEach(el=>{
+    el.addEventListener('click', async ()=>{
+      const dk = el.dataset.datekey, delta = parseInt(el.dataset.delta);
+      const c = await getCheckins(dk);
+      c.reps = Math.max(0, Math.min(sched.repTarget, (c.reps||0) + delta));
+      await setCheckins(dk, c);
+      renderToday(); renderAhead();
+    });
+  });
+}
+
+/* ---------- TODAY ---------- */
+async function renderToday(){
+  const container = document.getElementById('today-content');
+  const sched = scheduleFor(today);
+  const phase = phaseLabelFor(today);
+  const cycle = cyclePhase(today);
+
+  if (sched.type === 'race'){
+    container.innerHTML = `<div class="card rest-card"><div class="big">🏁</div>
+      <h2 style="font-size:26px; margin-bottom:6px;">Race Day</h2>
+      <p class="plan-copy">Everything's banked. Fuel early, and let the hamstring and ankle work carry you down those descents.</p></div>`;
+    return;
+  }
+
+  let badges = `<span class="phase-tag ${phase.cls}">${phase.text}</span>`;
+  if (cycle) badges += `<span class="phase-tag outline">${cycle.icon} ${cycle.label}</span>`;
+
+  if (sched.type === 'rest'){
+    container.innerHTML = `<div class="card">${badges}<div class="rest-card" style="padding-top:14px;"><div class="big">💤</div><p class="plan-copy" style="margin:0;">Rest day — recovery is part of the program.</p></div></div>`;
+    return;
+  }
+
+  if (sched.type === 'run'){
+    const bodyHtml = await runBodyHtml(todayKey, sched);
+    container.innerHTML = `
+      <div class="card">${badges}
+        <h2 class="card-title">${sched.label}</h2>
+        <div class="ex-detail" style="margin-top:4px;">${sched.duration || ''}</div>
+        ${sched.note ? `<p class="plan-copy" style="margin-top:8px;">${sched.note}</p>` : ''}
+        <div style="margin-top:8px;">${bodyHtml}</div>
+      </div>`;
+    wireRunBody(container, sched);
+    return;
+  }
+
+  if (sched.type === 'log'){
+    const bodyHtml = await logBodyHtml(todayKey, sched.label);
+    container.innerHTML = `
+      <div class="card">${badges}
+        <h2 class="card-title">${sched.label}</h2>
+        ${sched.note ? `<p class="plan-copy" style="margin-top:8px; color:var(--slate);">📖 ${sched.note}</p>` : ''}
+        <div style="margin-top:6px;">${bodyHtml}</div>
+      </div>`;
+    wireLogBody(container);
+    return;
+  }
+
+  const w = EX[sched.exKey];
+  const exHtml = await exercisesHtml(todayKey, sched.exKey);
+  container.innerHTML = `
+    <div class="card">${badges}
+      <h2 class="card-title">${w.label}</h2>
+      <div class="ex-detail" style="margin-top:2px;">${sched.duration || ''}</div>
+      ${w.cue ? `<p class="plan-copy" style="margin-top:8px;">${w.cue}</p>` : ''}
+      <div style="margin-top:6px;">${exHtml}</div>
+    </div>`;
+  wireExerciseChecks(container);
+}
+
+/* ---------- AHEAD ---------- */
+async function renderAhead(){
+  const container = document.getElementById('ahead-content');
+  const start = new Date(today);
+  start.setDate(today.getDate() - today.getDay());
+
+  let html = "";
+  for(let w=0; w<7; w++){
+    const weekStart = new Date(start);
+    weekStart.setDate(start.getDate() + w*7);
+    const weekEnd = new Date(weekStart);
+    weekEnd.setDate(weekStart.getDate()+6);
+    const midWeek = new Date(weekStart);
+    midWeek.setDate(weekStart.getDate()+3);
+    const phase = phaseLabelFor(midWeek);
+    const rangeStr = `${weekStart.toLocaleDateString('en-US',{month:'short',day:'numeric'})} to ${weekEnd.toLocaleDateString('en-US',{month:'short',day:'numeric'})}`;
+
+    let daysHtml = "";
+    for(let i=0;i<7;i++){
+      const d = new Date(weekStart);
+      d.setDate(weekStart.getDate()+i);
+      const dk = dstr(d);
+      const sched = scheduleFor(d);
+      const isToday = dk === todayKey;
+      const cycle = cyclePhase(d);
+      const dname = d.toLocaleDateString('en-US',{weekday:'short'});
+      const dnum = d.getDate();
+
+      let dotClass = 'rest', label = 'Rest', duration = '';
+      if (sched.type === 'race'){ dotClass='race'; label = '🏁 ' + sched.label; }
+      else if (sched.type === 'run'){ dotClass='run'; label = sched.label; duration = sched.duration || ''; }
+      else if (sched.type === 'strength'){ dotClass='strength'; label = EX[sched.exKey].label; duration = sched.duration || ''; }
+      else if (sched.type === 'mobility'){ dotClass='mobility'; label = EX[sched.exKey].label; duration = sched.duration || ''; }
+      else if (sched.type === 'log'){ dotClass = sched.label === 'Cardio & Core' ? 'mobility' : 'strength'; label = sched.label; duration = sched.duration || ''; }
+
+      const hasExpand = sched.type === 'strength' || sched.type === 'mobility' || sched.type === 'log' || (sched.type === 'run' && (sched.segments || sched.repTarget));
+      const cycleTag = cycle ? `<span style="margin-left:6px;">${cycle.icon}</span>` : '';
+
+      daysHtml += `
+        <div class="day-row" data-datekey="${dk}" data-hasexpand="${hasExpand}">
+          <div class="day-row-main">
+            <div class="day-date ${isToday?'today':''}"><div class="dname">${dname}</div><div class="dnum">${dnum}</div></div>
+            <div class="day-dot ${dotClass}"></div>
+            <div class="day-info">
+              <div class="day-label">${label}${cycleTag}</div>
+              ${duration ? `<div class="day-duration">${duration}</div>` : ''}
+            </div>
+            ${hasExpand ? '<div class="day-chevron">▸</div>' : ''}
+          </div>
+          <div class="day-expand" id="expand-${dk}"></div>
+        </div>`;
+    }
+
+    html += `
+      <div class="week-group">
+        <div class="week-group-head">
+          <div class="week-group-title">${phase.text}</div>
+          <div class="week-group-range">${rangeStr}</div>
+        </div>
+        <div class="card" style="padding:4px 16px;">${daysHtml}</div>
+      </div>`;
+  }
+  container.innerHTML = html;
+
+  container.querySelectorAll('.day-row').forEach(row=>{
+    if (row.dataset.hasexpand !== 'true') return;
+    row.querySelector('.day-row-main').addEventListener('click', async ()=>{
+      const dk = row.dataset.datekey;
+      const expanding = !row.classList.contains('expanded');
+      container.querySelectorAll('.day-row.expanded').forEach(r=>{ if(r!==row) r.classList.remove('expanded'); });
+      row.classList.toggle('expanded');
+      if (expanding){
+        const d = new Date(dk+'T00:00:00');
+        const sched = scheduleFor(d);
+        const expandEl = document.getElementById('expand-'+dk);
+        if (sched.type === 'run'){
+          const bodyHtml = await runBodyHtml(dk, sched);
+          expandEl.innerHTML = (sched.note ? `<div class="day-note">${sched.note}</div>` : '') + bodyHtml;
+          wireRunBody(expandEl, sched);
+        } else if (sched.type === 'log'){
+          const bodyHtml = await logBodyHtml(dk, sched.label);
+          expandEl.innerHTML = (sched.note ? `<div class="day-note" style="color:var(--slate);">📖 ${sched.note}</div>` : '') + bodyHtml;
+          wireLogBody(expandEl);
+        } else {
+          const w = EX[sched.exKey];
+          const exHtml = await exercisesHtml(dk, sched.exKey);
+          const noteHtml = (w.cue ? `<div class="day-note">${w.cue}</div>` : '') + (sched.note ? `<div class="day-note" style="color:var(--slate);">📖 ${sched.note}</div>` : '');
+          expandEl.innerHTML = noteHtml + exHtml;
+          wireExerciseChecks(expandEl);
+        }
+      }
+    });
+  });
+}
+
+/* ---------- HABITS ---------- */
+const HABIT_DEFS = [
+  {key:"mobility", name:"Mobility work", desc:"10-20 min hip / ankle flow"},
+  {key:"sleep", name:"7 hours of sleep", desc:"Recovery runs on this"},
+  {key:"reading", name:"Read 10 pages", desc:"Whatever you're into right now"},
+  {key:"strength", name:"Session complete", desc:"Today's strength, mobility, or run"},
+];
+
+async function renderHabits(){
+  const habitList = document.getElementById('habit-list');
+  const todayHabits = await getHabits(todayKey);
+  habitList.innerHTML = HABIT_DEFS.map(h => `
+    <div class="habit-item">
+      <div><div class="habit-name">${h.name}</div><div class="habit-desc">${h.desc}</div></div>
+      <div class="check ${todayHabits[h.key] ? 'done':''}" data-key="${h.key}"></div>
+    </div>`).join("");
+
+  habitList.querySelectorAll('.check').forEach(el=>{
+    el.addEventListener('click', async ()=>{
+      const k = el.dataset.key;
+      const h = await getHabits(todayKey);
+      h[k] = !h[k];
+      await setHabits(todayKey, h);
+      renderHabits();
+    });
+  });
+
+  const grid = document.getElementById('heat-grid');
+  let cells = [], dayResults = [];
+  for(let i=29;i>=0;i--){
+    const d = new Date(today); d.setDate(today.getDate()-i);
+    const h = await getHabits(dstr(d));
+    const count = HABIT_DEFS.filter(hd=>h[hd.key]).length;
+    const lit = count >= 2;
+    dayResults.push(lit);
+    cells.push(`<div class="heat-cell ${lit?'lit':''}"></div>`);
+  }
+  grid.innerHTML = cells.join("");
+
+  let current = 0;
+  for(let i=dayResults.length-1;i>=0;i--){ if (dayResults[i]) current++; else break; }
+  let best = 0, run = 0;
+  dayResults.forEach(r=>{ if (r){ run++; best = Math.max(best, run); } else { run = 0; } });
+  document.getElementById('streak-current').textContent = current;
+  document.getElementById('streak-best').textContent = best;
+
+  const log = await getWeightLog();
+  const logEl = document.getElementById('weigh-log');
+  if (log.length === 0){
+    logEl.innerHTML = `<div class="weigh-empty">No check-ins yet — log your weight weekly to track toward goal.</div>`;
+  } else {
+    const isPost = today > RACE_DATE;
+    const goal = isPost ? 127 : 130;
+    const recent = log.slice(-6).reverse();
+    logEl.innerHTML = recent.map(entry=>{
+      const delta = (entry.weight - goal).toFixed(1);
+      const deltaStr = delta > 0 ? `+${delta} to goal` : (delta < 0 ? `${delta} past goal` : 'at goal');
+      return `<div class="weigh-log-row"><span class="weigh-date">${entry.date}</span><span class="weigh-val">${entry.weight} lb, ${deltaStr}</span></div>`;
+    }).join("");
+  }
+}
+
+document.getElementById('weigh-save').addEventListener('click', async ()=>{
+  const input = document.getElementById('weigh-input');
+  const val = parseFloat(input.value);
+  if (!val || val <= 0) return;
+  const log = await getWeightLog();
+  const filtered = log.filter(e => e.date !== todayKey);
+  filtered.push({date: todayKey, weight: val});
+  filtered.sort((a,b)=> a.date.localeCompare(b.date));
+  await saveWeightLog(filtered);
+  input.value = '';
+  renderHabits();
+});
+
+/* ---------- EXPORT PROGRESS ---------- */
+async function buildExportText(){
+  const lines = [];
+  lines.push(`PROGRESS EXPORT — as of ${todayKey}`);
+  lines.push('');
+
+  const log = await getWeightLog();
+  lines.push('WEIGHT LOG:');
+  if (log.length === 0) lines.push('  (none logged)');
+  log.forEach(e => lines.push(`  ${e.date}: ${e.weight} lb`));
+  lines.push('');
+
+  lines.push('HABITS (last 30 days, dates with at least one habit checked):');
+  let anyHabit = false;
+  for(let i=29;i>=0;i--){
+    const d = new Date(today); d.setDate(today.getDate()-i);
+    const dk = dstr(d);
+    const h = await getHabits(dk);
+    const done = HABIT_DEFS.filter(hd => h[hd.key]).map(hd => hd.name);
+    if (done.length > 0){ anyHabit = true; lines.push(`  ${dk}: ${done.join(', ')}`); }
+  }
+  if (!anyHabit) lines.push('  (none logged)');
+  lines.push('');
+
+  lines.push('WORKOUT CHECK-INS (last 30 days):');
+  let anyWorkout = false;
+  for(let i=29;i>=0;i--){
+    const d = new Date(today); d.setDate(today.getDate()-i);
+    const dk = dstr(d);
+    const c = await getCheckins(dk);
+    const sched = scheduleFor(d);
+    if (sched.type === 'run'){
+      if (sched.segments){
+        const segState = c.segments || {};
+        const doneSegs = sched.segments.filter((s,idx)=>segState[idx]).map(s=>s.label);
+        if (doneSegs.length){ anyWorkout = true; lines.push(`  ${dk}: ${sched.label} — ${doneSegs.join(', ')} done`); }
+      } else if (sched.repTarget && c.reps){
+        anyWorkout = true; lines.push(`  ${dk}: ${sched.label} — ${c.reps}/${sched.repTarget} reps`);
+      } else if (c.run){
+        anyWorkout = true; lines.push(`  ${dk}: ${sched.label} — completed`);
+      }
+    } else if (sched.type === 'log'){
+      const order = c._order || [];
+      const names = order
+        .filter(name => c[name] && (c[name].done || c[name].weight))
+        .map(name => c[name].weight ? `${name} (${c[name].weight} lb)` : name);
+      if (names.length > 0){ anyWorkout = true; lines.push(`  ${dk} (${sched.label}): ${names.join(', ')}`); }
+    } else if (sched.exKey && EX[sched.exKey]){
+      const names = EX[sched.exKey].exercises
+        .map(ex => ex[0])
+        .filter(name => c[name] && (c[name].done || c[name].weight))
+        .map(name => c[name].weight ? `${name} (${c[name].weight} lb)` : name);
+      if (names.length > 0){ anyWorkout = true; lines.push(`  ${dk} (${EX[sched.exKey].label}): ${names.join(', ')}`); }
+    }
+  }
+  if (!anyWorkout) lines.push('  (none logged)');
+  lines.push('');
+  lines.push(`STREAK: ${document.getElementById('streak-current').textContent} days current, ${document.getElementById('streak-best').textContent} days best`);
+
+  return lines.join('\n');
+}
+
+document.getElementById('export-btn').addEventListener('click', async ()=>{
+  const text = await buildExportText();
+  const out = document.getElementById('export-output');
+  out.value = text;
+  out.style.display = 'block';
+  document.getElementById('copy-btn').style.display = 'block';
+});
+
+document.getElementById('copy-btn').addEventListener('click', async ()=>{
+  const out = document.getElementById('export-output');
+  const btn = document.getElementById('copy-btn');
+  try{
+    await navigator.clipboard.writeText(out.value);
+    btn.textContent = 'Copied!';
+  }catch(e){
+    out.select();
+    document.execCommand('copy');
+    btn.textContent = 'Copied!';
+  }
+  setTimeout(()=>{ btn.textContent = 'Copy to clipboard'; }, 1500);
+});
+
+/* ---------- NAV ---------- */
+document.querySelectorAll('.tab').forEach(tab=>{
+  tab.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('view-'+tab.dataset.view).classList.add('active');
+  });
+});
+
+/* ---------- SEED PROGRESS (one-time import from a prior export) ---------- */
+const SEED_WEIGHTLOG = [
+  {date:'2026-07-12', weight:139},
+];
+const SEED_HABITS = {
+  '2026-07-20': {mobility:true, sleep:true, strength:true},
+  '2026-07-22': {mobility:true, strength:true},
+  '2026-07-23': {mobility:true, strength:true},
+  '2026-07-27': {mobility:true, sleep:true, strength:true},
+  '2026-07-28': {mobility:true, sleep:true, strength:true},
+  '2026-08-03': {mobility:true, sleep:true},
+  '2026-08-11': {sleep:true, strength:true},
+};
+const SEED_CHECKINS = {
+  '2026-07-20': {run:true},
+  '2026-07-22': {run:true},
+  '2026-07-23': {
+    'Romanian deadlift':{done:true},
+    'Glute bridge':{done:true},
+    'Plank':{done:true},
+    'Side plank':{done:true},
+    'Bird dog':{done:true},
+  },
+  '2026-07-25': {
+    'Easy walk':{done:true},
+    'Foam roll — quads, calves, IT band':{done:true},
+    '90/90 hip flow':{done:true},
+  },
+  '2026-07-27': {run:true},
+  '2026-07-28': {
+    'Bodyweight RDL':{done:true},
+    'Incline push-up':{done:true},
+    'Band row':{done:true},
+    'Standing calf raise':{done:true},
+  },
+  '2026-08-11': {
+    'Easy walk':{done:true},
+    'Foam roll — quads, calves, IT band':{done:true},
+    '90/90 hip flow':{done:true},
+  },
+  '2026-08-15': {
+    'Easy walk':{done:true},
+  },
+};
+
+async function seedProgressIfNeeded(){
+  const FLAG = 'seeded-progress-v1';
+  if (localGet(FLAG)) return;
+  for (const [dk, obj] of Object.entries(SEED_CHECKINS)){
+    await setCheckins(dk, obj);
+  }
+  for (const [dk, obj] of Object.entries(SEED_HABITS)){
+    await setHabits(dk, obj);
+  }
+  await saveWeightLog(SEED_WEIGHTLOG);
+  localSet(FLAG, true);
+}
+
+/* ---------- INIT ---------- */
+(async function init(){
+  await seedProgressIfNeeded();
+  renderHero();
+  await renderToday();
+  await renderAhead();
+  await renderHabits();
+})();
+</script>
+</body>
+</html>
