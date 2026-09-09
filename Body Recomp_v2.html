@@ -71,12 +71,30 @@
   .ex-history-btn{background:none; border:1px solid var(--line); color:var(--text-muted); font-size:11px; padding:5px 10px; border-radius:8px; cursor:pointer;}
   .ex-history-panel{margin-top:8px; font-size:11.5px; color:var(--text-muted); font-family:'Space Mono',monospace; line-height:1.7;}
   .ex-remove-btn{background:none; border:1px solid var(--alert); color:var(--alert); font-size:11px; padding:5px 10px; border-radius:8px; cursor:pointer;}
+  .ex-swap-btn{background:none; border:1px solid var(--line); color:var(--text-muted); font-size:11px; padding:5px 10px; border-radius:8px; cursor:pointer;}
+  .alt-panel{display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;}
+  .alt-chip{background:var(--surface-raised); border:1px solid var(--line); color:var(--text); font-size:11.5px; padding:6px 10px; border-radius:16px; cursor:pointer;}
+  .alt-chip-revert{border-color:var(--gold); color:var(--gold);}
   .log-add-row{display:flex; gap:8px; margin-top:14px;}
   .log-add-input{flex:1; background:var(--surface-raised); border:1px solid var(--line); border-radius:8px; padding:9px 10px; color:var(--text); font-family:'Work Sans'; font-size:13px;}
   .log-add-input:focus{outline:none; border-color:var(--gold);}
   .log-add-btn{background:var(--gold); color:var(--bg); border:none; border-radius:8px; padding:0 16px; font-weight:600; font-size:13px; cursor:pointer;}
   .log-select{flex:1; background:var(--surface-raised); border:1px solid var(--line); border-radius:8px; padding:9px 10px; color:var(--text); font-family:'Work Sans'; font-size:13px;}
   .log-select:focus{outline:none; border-color:var(--gold);}
+  .portion-row{margin-bottom:16px;}
+  .portion-row:last-child{margin-bottom:0;}
+  .portion-label{display:flex; justify-content:space-between; align-items:center; font-size:14px; margin-bottom:8px;}
+  .portion-dots{display:flex; gap:6px; flex-wrap:wrap;}
+  .portion-dot{width:24px; height:24px; border-radius:50%; border:2px solid var(--moss); cursor:pointer; flex-shrink:0;}
+  .portion-dot.filled{background:var(--gold); border-color:var(--gold);}
+  .timer-row{display:flex; align-items:center; justify-content:center; gap:16px;}
+  .timer-adj{background:var(--surface-raised); border:1px solid var(--line); color:var(--text); font-family:'Space Mono',monospace; font-size:12px; padding:8px 12px; border-radius:8px; cursor:pointer;}
+  .timer-display{font-family:'Space Mono',monospace; font-size:28px; color:var(--gold); min-width:80px; text-align:center;}
+  .notes-input{width:100%; min-height:70px; background:var(--surface-raised); border:1px solid var(--line); border-radius:10px; color:var(--text); font-family:'Work Sans'; font-size:13px; padding:10px; resize:vertical; box-sizing:border-box;}
+  .meal-row{margin-bottom:16px;}
+  .meal-row:last-child{margin-bottom:0;}
+  .meal-input{min-height:50px;}
+  .notes-input:focus{outline:none; border-color:var(--gold);}
   .rep-counter{display:flex; align-items:center; justify-content:center; gap:22px; padding:14px 0;}
   .rep-btn{width:44px; height:44px; border-radius:50%; border:1px solid var(--moss); background:var(--surface-raised); color:var(--gold); font-size:22px; cursor:pointer;}
   .rep-count{font-family:'Space Mono',monospace; font-size:18px; color:var(--gold); min-width:90px; text-align:center;}
@@ -105,6 +123,7 @@
   .day-info{flex:1; min-width:0;}
   .day-label{font-size:14px;}
   .day-duration{font-family:'Space Mono',monospace; font-size:11px; color:var(--text-muted);}
+  .day-cycle{font-size:10.5px; color:var(--moss); margin-top:2px;}
   .day-chevron{color:var(--text-muted); font-size:12px; transition:transform 0.15s;}
   .day-row.expanded .day-chevron{transform:rotate(90deg);}
   .day-expand{display:none; padding:0 0 14px 54px;}
@@ -141,6 +160,13 @@
   .weigh-date{color:var(--text-muted); font-family:'Space Mono',monospace; font-size:12px;}
   .weigh-val{font-family:'Space Mono',monospace;}
   .weigh-empty{font-size:13px; color:var(--text-muted); text-align:center; padding:10px 0;}
+  .pace-note{margin-top:10px; padding-top:10px; border-top:1px solid var(--line); font-size:12.5px; color:var(--text-muted); line-height:1.5;}
+  .week-check-row{padding:12px 0; border-bottom:1px solid var(--line);}
+  .week-check-row:last-child{border-bottom:none;}
+  .week-check-range{font-size:13px; font-weight:600; margin-bottom:6px;}
+  .week-check-stats{display:flex; gap:14px; flex-wrap:wrap; font-size:12px; color:var(--text-muted); font-family:'Space Mono',monospace;}
+  .wc-down{color:var(--gold);}
+  .wc-up{color:var(--text-muted);}
 </style>
 </head>
 <body>
@@ -186,6 +212,19 @@
       <div id="weigh-log"></div>
     </div>
 
+    <div class="section-label">Weekly Checkpoints</div>
+    <div class="card" id="weekly-checkpoints"></div>
+
+    <div class="section-label">Measurements</div>
+    <div class="card">
+      <div class="weigh-row">
+        <input type="number" step="0.1" class="weigh-input" id="waist-input" placeholder="Waist (in)">
+        <input type="number" step="0.1" class="weigh-input" id="hips-input" placeholder="Hips (in)">
+        <button class="weigh-btn" id="measure-save">Log</button>
+      </div>
+      <div id="measure-log"></div>
+    </div>
+
     <div class="section-label">Last 30 days</div>
     <div class="card"><div class="heat-grid" id="heat-grid"></div></div>
 
@@ -209,6 +248,7 @@
       <div class="goal-row"><span>Skeletal muscle mass</span><span class="goal-val">53.4 lb — very good</span></div>
       <div class="goal-row"><span>Ultra goal</span><span class="goal-val">≤ 130 lb, finish healthy</span></div>
       <div class="goal-row"><span>Recomp goal</span><span class="goal-val">127 lb, lean & strong</span></div>
+      <div class="goal-row"><span>Target date</span><span class="goal-val" id="dec1-countdown">—</span></div>
     </div>
 
     <div class="section-label">StairMaster levels</div>
@@ -237,7 +277,7 @@
     <div class="section-label">Phase 2 — Recovery + Recomp</div>
     <div class="card">
       <span class="phase-tag moss">Aug 9 onward</span>
-      <p class="plan-copy">One easy recovery week, then a 4-day full-body split that trains your upper body properly, keeps hamstrings/hips/ankles in the program, and progressively overloads. Paired with a modest calorie deficit and a protein target around 0.7–1g per pound of bodyweight — this is body recomposition, losing fat while holding onto the muscle you've already built. Worth looping your trainer in on nutrition specifics.</p>
+      <p class="plan-copy">One easy recovery week, then a fixed weekly split built around your priorities — glutes (two leg days), back, and arms — plus your Wednesday run club and a Saturday cardio + core day. Same exercises every week on purpose, so you can track weight going up over time instead of constantly relearning a new plan. Paired with a modest calorie deficit and a protein target around 0.7–1g per pound of bodyweight — this is body recomposition, losing fat while holding onto the muscle you've already built.</p>
     </div>
   </div>
 
@@ -266,11 +306,17 @@
 const RACE_DATE = new Date(2026, 7, 8);
 const RECOVERY_START = new Date(2026, 7, 9);
 const RECOMP_START = new Date(2026, 7, 17); // Monday, so GoodSweat Week 1 Lower Body 1 starts on a Monday
-const PERIOD1 = [new Date(2026,6,6), new Date(2026,6,10)];
-const OVULATION = [new Date(2026,6,19), new Date(2026,6,21)];
-const FOLLICULAR = [new Date(2026,6,11), new Date(2026,6,18)];
-const LUTEAL = [new Date(2026,6,22), new Date(2026,7,2)];
-const PERIOD2 = [new Date(2026,7,3), new Date(2026,7,8)];
+
+/* Cycle tracking — projects forward indefinitely from your last known period start,
+   using your confirmed ~28-day length. Days are 0-indexed within the cycle. */
+const CYCLE_ANCHOR = new Date(2026, 6, 6); // Jul 6, 2026 — a confirmed period start
+const CYCLE_LENGTH = 28;
+const CYCLE_PHASE_BOUNDS = [
+  {end: 4,  key:'period',     label:'Period',     icon:'🌙'}, // days 0-4
+  {end: 12, key:'follicular', label:'Follicular', icon:'🌱'}, // days 5-12
+  {end: 15, key:'ovulation',  label:'Ovulation',  icon:'⚡'}, // days 13-15
+  {end: 27, key:'luteal',     label:'Luteal',     icon:'🍂'}, // days 16-27
+];
 
 function dstr(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,'0')+"-"+String(d.getDate()).padStart(2,'0'); }
 function stripTime(d){ return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
@@ -280,18 +326,52 @@ function daysBetween(a,b){ return Math.round((stripTime(b) - stripTime(a)) / 864
 function inRange(d, range){ return d >= range[0] && d <= range[1]; }
 
 function cyclePhase(d){
-  if (inRange(d, PERIOD1)) return {key:'period', label:'Period', icon:'🌙'};
-  if (inRange(d, FOLLICULAR)) return {key:'follicular', label:'Follicular', icon:'🌱'};
-  if (inRange(d, OVULATION)) return {key:'ovulation', label:'Ovulation', icon:'⚡'};
-  if (inRange(d, LUTEAL)) return {key:'luteal', label:'Luteal', icon:'🍂'};
-  if (inRange(d, PERIOD2)) return {key:'period', label:'Period', icon:'🌙'};
+  const daysSince = daysBetween(CYCLE_ANCHOR, d);
+  const dayInCycle = ((daysSince % CYCLE_LENGTH) + CYCLE_LENGTH) % CYCLE_LENGTH;
+  for (const b of CYCLE_PHASE_BOUNDS){
+    if (dayInCycle <= b.end) return {key:b.key, label:b.label, icon:b.icon, day: dayInCycle + 1};
+  }
   return null;
+}
+
+function periodAdjustmentNote(cycle){
+  if (!cycle || cycle.key !== 'period') return '';
+  return `<p class="plan-copy" style="margin-top:8px; color:var(--gold);">🌙 Period, day ${cycle.day} — energy and joint stability are often lower right now. Consider dropping load ~10-20% on the main lifts, or swap toward the lighter options below if today doesn't feel like a PR day.</p>`;
 }
 
 /* ---------- EXERCISE LIBRARY ---------- */
 function howto(name){
   return `https://www.youtube.com/results?search_query=${encodeURIComponent(name + " exercise proper form how to")}`;
 }
+/* Curated substitute options per fixed exercise — used by the Swap feature */
+const EXERCISE_ALTERNATES = {
+  'Romanian deadlift': ['Single-leg RDL', 'Cable pull-through', 'Good morning'],
+  'Hip thrust': ['Glute bridge', 'Cable kickback', 'Single-leg hip thrust'],
+  'Bulgarian split squat': ['Walking lunge', 'Step-up', 'Goblet squat'],
+  'Cable or banded glute kickback': ['Donkey kick', 'Fire hydrant', 'Standing cable kickback'],
+  'Standing calf raise': ['Seated calf raise', 'Single-leg calf raise'],
+  'Lat pulldown or pull-up': ['Assisted pull-up', 'Straight-arm pulldown', 'Chin-up'],
+  'Bent-over row': ['Single-arm DB row', 'Chest-supported row', 'T-bar row'],
+  'Seated cable row': ['Machine row', 'Inverted row', 'Resistance band row'],
+  'DB bicep curl': ['Barbell curl', 'Cable curl', 'Concentration curl'],
+  'Hammer curl': ['Cross-body hammer curl', 'Rope curl', 'EZ-bar curl'],
+  'Face pull': ['Reverse fly', 'Band pull-apart', 'Rear delt fly'],
+  'Back squat or goblet squat': ['Leg press', 'Front squat', 'Hack squat'],
+  'Walking lunge': ['Reverse lunge', 'Step-up', 'Split squat'],
+  'Single-leg RDL': ['DB Romanian deadlift', 'Kickstand RDL', 'Glute-ham raise'],
+  'Banded hip abduction': ['Cable hip abduction', 'Clamshell', 'Lateral band walk'],
+  'Calf raise': ['Standing calf raise', 'Leg press calf raise'],
+  'DB shoulder press': ['Barbell overhead press', 'Machine shoulder press', 'Arnold press'],
+  'Incline DB press': ['Incline barbell press', 'Machine chest press', 'Push-up'],
+  'Lateral raise': ['Cable lateral raise', 'Machine lateral raise', 'Upright row'],
+  'Tricep pushdown or overhead extension': ['Skull crusher', 'DB kickback', 'Close-grip push-up'],
+  'Close-grip push-up or dip': ['Bench dip', 'Diamond push-up', 'Tricep pushdown'],
+  'Plank': ['Forearm plank', 'Side plank', 'Dead bug'],
+  'Russian twist': ['Bicycle crunch', 'Cable woodchop', 'Side bend'],
+  'Hanging or lying leg raise': ['Reverse crunch', 'Knee tuck', 'Flutter kicks'],
+  'Side plank': ['Side plank with reach', 'Plank', 'Copenhagen plank'],
+};
+
 const EX = {
   GLUTE_HAM: { label:"Glutes + Hamstrings + Step Downs + Split Squats", type:"strength",
     cue:"Control the eccentric on the step-downs and split squats — that's what saves your legs on Larrabee's downhills.",
@@ -366,6 +446,51 @@ const EX = {
       ["Foam roll — quads, calves, IT band","10 min", false],
       ["90/90 hip flow","5 min", false],
     ]},
+  LEGS_GLUTE_A: { label:"Legs — Glute Focus", type:"strength",
+    cue:"Hinge and thrust patterns lead this one — your glute-building priority day.",
+    exercises:[
+      ["Romanian deadlift","4 x 8-10", true],
+      ["Hip thrust","4 x 10-12", true],
+      ["Bulgarian split squat","3 x 10 / leg", true],
+      ["Cable or banded glute kickback","3 x 12 / leg", true],
+      ["Standing calf raise","3 x 15", false],
+    ]},
+  BACK_ARMS: { label:"Back + Arms", type:"strength",
+    cue:"Back width and thickness, then biceps — the pulling movements carry both.",
+    exercises:[
+      ["Lat pulldown or pull-up","4 x 8-10", true],
+      ["Bent-over row","4 x 8-10", true],
+      ["Seated cable row","3 x 10-12", true],
+      ["DB bicep curl","3 x 12", true],
+      ["Hammer curl","3 x 12", true],
+      ["Face pull","3 x 15", true],
+    ]},
+  LEGS_GLUTE_B: { label:"Legs — Quad + Glute", type:"strength",
+    cue:"Squat pattern this time, still glute-forward with the single-leg work.",
+    exercises:[
+      ["Back squat or goblet squat","4 x 8-10", true],
+      ["Walking lunge","3 x 10 / leg", true],
+      ["Single-leg RDL","3 x 10 / leg", true],
+      ["Banded hip abduction","3 x 15", false],
+      ["Calf raise","3 x 15", false],
+    ]},
+  PUSH_ARMS: { label:"Push + Arms", type:"strength",
+    cue:"Shoulders and triceps carry this day — less chest-forward, more arm/shoulder definition.",
+    exercises:[
+      ["DB shoulder press","4 x 8-10", true],
+      ["Incline DB press","3 x 10", true],
+      ["Lateral raise","3 x 12-15", true],
+      ["Tricep pushdown or overhead extension","3 x 12", true],
+      ["Close-grip push-up or dip","3 x 10-12", false],
+    ]},
+  CARDIO_CORE_FIXED: { label:"Cardio + Core", type:"strength",
+    cue:"Pick your cardio first — run, bike, or StairMaster, 20-30 min — then finish with core.",
+    exercises:[
+      ["Plank","3 x 30-45 sec", false],
+      ["Russian twist","3 x 15 / side", false],
+      ["Hanging or lying leg raise","3 x 12", false],
+      ["Side plank","2 x 30 sec / side", false],
+    ]},
 };
 
 /* ---------- EXPLICIT SCHEDULE: Jul 8 - Aug 8 ---------- */
@@ -439,27 +564,17 @@ const GOODSWEAT_PAGES = {
 
 function recompDayFor(d){
   const wd = d.getDay(); // 0=Sun..6=Sat
-  const weekIndex0 = Math.floor(daysBetween(RECOMP_START, d) / 7);
-  const guideWeek = ((weekIndex0 % 8) + 8) % 8 + 1; // cycles 1-8, repeats
-  const pages = GOODSWEAT_PAGES[guideWeek];
-
   if (wd === 0) return {type:'rest', label:'Rest Day'};
   if (wd === 3) return {type:'run', label:'Run Club', duration:'', note:'Your cardio day — run club.'};
 
   const dayMap = {
-    1: {label:'Lower Body 1', page: pages.lower1},
-    2: {label:'Pull Day', page: pages.pull},
-    4: {label:'Push Day', page: pages.push},
-    5: {label:'Lower Body 2', page: pages.lower2},
-    6: {label:'Cardio & Core', page: pages.cardio},
+    1: 'LEGS_GLUTE_A',
+    2: 'BACK_ARMS',
+    4: 'LEGS_GLUTE_B',
+    5: 'PUSH_ARMS',
+    6: 'CARDIO_CORE_FIXED',
   };
-  const info = dayMap[wd];
-  return {
-    type:'log',
-    label: info.label,
-    duration:'',
-    note: `GoodSweat Strength — Week ${guideWeek}, p.${info.page}. Follow the workout in your own copy, then log what you did below${wd===6 ? ' (or log Run Club if that\'s what you did instead)' : ''}.`
-  };
+  return { type:'strength', exKey: dayMap[wd], duration:'40-50 min' };
 }
 
 function scheduleFor(d){
@@ -505,6 +620,12 @@ async function getWeightLog(){
 async function saveWeightLog(log){
   localSet('weightlog', log);
 }
+async function getMeasureLog(){
+  return localGet('measurelog') || [];
+}
+async function saveMeasureLog(log){
+  localSet('measurelog', log);
+}
 
 /* ---------- HERO ---------- */
 function renderHero(){
@@ -514,9 +635,11 @@ function renderHero(){
   const num = document.getElementById('countdown-num');
   const label = document.getElementById('countdown-label');
   const isPost = today > RACE_DATE;
+  const cycle = cyclePhase(today);
+  const cycleStr = cycle ? ` · ${cycle.icon} ${cycle.label.toUpperCase()} DAY ${cycle.day}` : '';
 
   if (isPost){
-    eyebrow.textContent = "POST-RACE";
+    eyebrow.textContent = "RECOMP" + cycleStr;
     title.innerHTML = "Body Recomp<br>Phase";
     num.textContent = daysBetween(RACE_DATE, today);
     label.textContent = "days since race";
@@ -526,7 +649,7 @@ function renderHero(){
     num.textContent = "🏁";
     label.textContent = "race day";
   } else {
-    eyebrow.textContent = phaseLabelFor(today).text.toUpperCase();
+    eyebrow.textContent = phaseLabelFor(today).text.toUpperCase() + cycleStr;
     title.innerHTML = "Finish Line<br>Countdown";
     num.textContent = daysToRace;
     label.textContent = "days to race";
@@ -574,29 +697,43 @@ function renderTrail(isPost){
 async function exercisesHtml(dateKey, exKey){
   const w = EX[exKey];
   const checkins = await getCheckins(dateKey);
+  const swaps = checkins._swaps || {};
   return w.exercises.map((ex,i)=>{
-    const name = ex[0];
+    const originalName = ex[0];
+    const name = swaps[originalName] || originalName;
     const isWeighted = !!ex[2];
     const state = checkins[name] || {};
     const done = !!state.done;
     const weight = state.weight || '';
     const safeId = (dateKey+'_'+name).replace(/[^a-zA-Z0-9]/g,'_');
+    const swapPanelId = 'swap_'+(dateKey+'_'+originalName).replace(/[^a-zA-Z0-9]/g,'_');
     const weightInputHtml = isWeighted
       ? `<input type="number" step="0.5" class="ex-weight-input" placeholder="lb used" value="${weight}" data-datekey="${dateKey}" data-name="${name}">
          <button class="ex-history-btn" data-name="${name}" data-panel="hist_${safeId}">History</button>`
+      : '';
+    const alternates = EXERCISE_ALTERNATES[originalName] || [];
+    const altButtons = alternates.map(alt =>
+      `<button class="alt-chip" data-datekey="${dateKey}" data-original="${originalName}" data-choice="${alt}">${alt}</button>`
+    ).join('');
+    const revertChip = swaps[originalName]
+      ? `<button class="alt-chip alt-chip-revert" data-datekey="${dateKey}" data-original="${originalName}" data-choice="">↺ Back to ${originalName}</button>`
       : '';
     return `
       <div class="exercise">
         <div class="ex-top">
           <div class="check ${done?'done':''}" data-datekey="${dateKey}" data-name="${name}"></div>
           <div style="flex:1;">
-            <div class="ex-name ${done?'done':''}">${name}</div>
+            <div class="ex-name ${done?'done':''}">${name}${swaps[originalName] ? ` <span style="color:var(--text-muted); font-weight:400; font-size:11px;">(swapped for ${originalName})</span>` : ''}</div>
             <div class="ex-detail ${done?'done-text':''}">${ex[1]}</div>
             <div class="ex-weight-row">
               ${weightInputHtml}
               <a class="ex-howto" href="${howto(name)}" target="_blank" rel="noopener">See how it's done</a>
+              <button class="ex-swap-btn" data-panel="${swapPanelId}">Swap</button>
             </div>
             ${isWeighted ? `<div class="ex-history-panel" id="hist_${safeId}" style="display:none;"></div>` : ''}
+            <div class="alt-panel" id="${swapPanelId}" style="display:none;">
+              ${altButtons}${revertChip}
+            </div>
           </div>
         </div>
       </div>`;
@@ -619,10 +756,41 @@ async function getExerciseHistory(name){
   return entries;
 }
 
+function lineChartSvg(points, opts){
+  opts = opts || {};
+  if (points.length < 2) return '';
+  const w = opts.width || 300, h = opts.height || 80, pad = 10;
+  const values = points.map(p => parseFloat(p.value));
+  let min = Math.min(...values), max = Math.max(...values);
+  if (opts.target !== undefined){
+    min = Math.min(min, opts.target);
+    max = Math.max(max, opts.target);
+  }
+  const range = (max - min) || 1;
+  const stepX = (w - pad*2) / (points.length - 1);
+  const coords = values.map((v,i) => {
+    const x = pad + i*stepX;
+    const y = pad + (h - pad*2) * (1 - (v - min)/range);
+    return [x,y];
+  });
+  const path = 'M ' + coords.map(c => c[0].toFixed(1)+' '+c[1].toFixed(1)).join(' L ');
+  const dots = coords.map(([x,y]) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3" fill="var(--gold)"/>`).join('');
+  let targetLine = '';
+  if (opts.target !== undefined){
+    const ty = pad + (h - pad*2) * (1 - (opts.target - min)/range);
+    targetLine = `<line x1="${pad}" y1="${ty.toFixed(1)}" x2="${w-pad}" y2="${ty.toFixed(1)}" stroke="var(--moss)" stroke-width="1.5" stroke-dasharray="4,3"/>`;
+  }
+  return `<svg viewBox="0 0 ${w} ${h}" style="width:100%; height:${h}px; display:block; margin-top:6px;">
+    ${targetLine}
+    <path d="${path}" fill="none" stroke="var(--gold)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    ${dots}
+  </svg>`;
+}
+
 function historyPanelHtml(hist){
   if (hist.length === 0) return `<span style="color:var(--text-muted);">No weights logged yet</span>`;
   const recent = hist.slice(-8);
-  return recent.map((e,i)=>{
+  const list = recent.map((e,i)=>{
     let arrow = '';
     if (i > 0){
       const prev = parseFloat(recent[i-1].weight), cur = parseFloat(e.weight);
@@ -630,6 +798,15 @@ function historyPanelHtml(hist){
     }
     return `<div>${e.date}: ${e.weight} lb${arrow}</div>`;
   }).join('');
+  const chart = lineChartSvg(recent.map(e => ({value: e.weight})));
+  let plateau = '';
+  if (recent.length >= 3){
+    const lastThree = recent.slice(-3).map(e => parseFloat(e.weight));
+    if (lastThree[0] === lastThree[1] && lastThree[1] === lastThree[2]){
+      plateau = `<div style="color:var(--gold); margin-top:6px;">🔔 Same weight 3 sessions running — try adding a little next time.</div>`;
+    }
+  }
+  return chart + list + plateau;
 }
 
 /* GoodSweat Strength — exercise name pools per day type, pulled from your PDF.
@@ -799,21 +976,27 @@ function wireExerciseChecks(container){
       const name = el.dataset.name;
       const panel = document.getElementById(el.dataset.panel);
       if (panel.style.display === 'block'){ panel.style.display = 'none'; return; }
-      const hist = await getExerciseHistory(name);
-      if (hist.length === 0){
-        panel.innerHTML = `<span style="color:var(--text-muted);">No weights logged yet</span>`;
-      } else {
-        const recent = hist.slice(-8);
-        panel.innerHTML = recent.map((e,i)=>{
-          let arrow = '';
-          if (i > 0){
-            const prev = parseFloat(recent[i-1].weight), cur = parseFloat(e.weight);
-            if (cur > prev) arrow = ' ▲'; else if (cur < prev) arrow = ' ▼';
-          }
-          return `<div>${e.date}: ${e.weight} lb${arrow}</div>`;
-        }).join('');
-      }
+      panel.innerHTML = historyPanelHtml(await getExerciseHistory(name));
       panel.style.display = 'block';
+    });
+  });
+  container.querySelectorAll('.ex-swap-btn').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      const panel = document.getElementById(el.dataset.panel);
+      if (!panel) return;
+      panel.style.display = panel.style.display === 'block' ? 'none' : 'block';
+    });
+  });
+  container.querySelectorAll('.alt-chip').forEach(el=>{
+    el.addEventListener('click', async ()=>{
+      const dk = el.dataset.datekey, original = el.dataset.original, choice = el.dataset.choice;
+      const c = await getCheckins(dk);
+      c._swaps = c._swaps || {};
+      if (!choice){ delete c._swaps[original]; }
+      else { c._swaps[original] = choice; }
+      await setCheckins(dk, c);
+      renderToday();
+      renderAhead();
     });
   });
 }
@@ -911,8 +1094,10 @@ async function renderToday(){
         <div class="ex-detail" style="margin-top:4px;">${sched.duration || ''}</div>
         ${sched.note ? `<p class="plan-copy" style="margin-top:8px;">${sched.note}</p>` : ''}
         <div style="margin-top:8px;">${bodyHtml}</div>
-      </div>`;
+      </div>` + timerHtml() + await notesHtml(todayKey);
     wireRunBody(container, sched);
+    wireTimer(container);
+    wireNotes(container);
     return;
   }
 
@@ -922,9 +1107,12 @@ async function renderToday(){
       <div class="card">${badges}
         <h2 class="card-title">${sched.label}</h2>
         ${sched.note ? `<p class="plan-copy" style="margin-top:8px; color:var(--slate);">📖 ${sched.note}</p>` : ''}
+        ${periodAdjustmentNote(cycle)}
         <div style="margin-top:6px;">${bodyHtml}</div>
-      </div>`;
+      </div>` + timerHtml() + await notesHtml(todayKey);
     wireLogBody(container);
+    wireTimer(container);
+    wireNotes(container);
     return;
   }
 
@@ -935,9 +1123,12 @@ async function renderToday(){
       <h2 class="card-title">${w.label}</h2>
       <div class="ex-detail" style="margin-top:2px;">${sched.duration || ''}</div>
       ${w.cue ? `<p class="plan-copy" style="margin-top:8px;">${w.cue}</p>` : ''}
+      ${periodAdjustmentNote(cycle)}
       <div style="margin-top:6px;">${exHtml}</div>
-    </div>`;
+    </div>` + timerHtml() + await notesHtml(todayKey);
   wireExerciseChecks(container);
+  wireTimer(container);
+  wireNotes(container);
 }
 
 /* ---------- AHEAD ---------- */
@@ -976,7 +1167,6 @@ async function renderAhead(){
       else if (sched.type === 'log'){ dotClass = sched.label === 'Cardio & Core' ? 'mobility' : 'strength'; label = sched.label; duration = sched.duration || ''; }
 
       const hasExpand = sched.type === 'strength' || sched.type === 'mobility' || sched.type === 'log' || (sched.type === 'run' && (sched.segments || sched.repTarget));
-      const cycleTag = cycle ? `<span style="margin-left:6px;">${cycle.icon}</span>` : '';
 
       daysHtml += `
         <div class="day-row" data-datekey="${dk}" data-hasexpand="${hasExpand}">
@@ -984,8 +1174,9 @@ async function renderAhead(){
             <div class="day-date ${isToday?'today':''}"><div class="dname">${dname}</div><div class="dnum">${dnum}</div></div>
             <div class="day-dot ${dotClass}"></div>
             <div class="day-info">
-              <div class="day-label">${label}${cycleTag}</div>
+              <div class="day-label">${label}</div>
               ${duration ? `<div class="day-duration">${duration}</div>` : ''}
+              ${cycle ? `<div class="day-cycle">${cycle.icon} ${cycle.label}</div>` : ''}
             </div>
             ${hasExpand ? '<div class="day-chevron">▸</div>' : ''}
           </div>
@@ -1039,7 +1230,7 @@ async function renderAhead(){
 const HABIT_DEFS = [
   {key:"mobility", name:"Mobility work", desc:"10-20 min hip / ankle flow"},
   {key:"sleep", name:"7 hours of sleep", desc:"Recovery runs on this"},
-  {key:"reading", name:"Read 10 pages", desc:"Whatever you're into right now"},
+  {key:"water", name:"Water goal", desc:"~90 oz — more on training days"},
   {key:"strength", name:"Session complete", desc:"Today's strength, mobility, or run"},
 ];
 
@@ -1083,18 +1274,121 @@ async function renderHabits(){
 
   const log = await getWeightLog();
   const logEl = document.getElementById('weigh-log');
+  const DEC1_GOAL = new Date(2026, 11, 1);
+  const PRIMARY_GOAL = 130;
   if (log.length === 0){
     logEl.innerHTML = `<div class="weigh-empty">No check-ins yet — log your weight weekly to track toward goal.</div>`;
   } else {
     const isPost = today > RACE_DATE;
-    const goal = isPost ? 127 : 130;
+    const goal = isPost ? PRIMARY_GOAL : 130;
     const recent = log.slice(-6).reverse();
-    logEl.innerHTML = recent.map(entry=>{
+    const chart = log.length >= 2 ? lineChartSvg(log.slice(-12).map(e => ({value: e.weight})), {target: PRIMARY_GOAL}) : '';
+    const rows = recent.map(entry=>{
       const delta = (entry.weight - goal).toFixed(1);
       const deltaStr = delta > 0 ? `+${delta} to goal` : (delta < 0 ? `${delta} past goal` : 'at goal');
       return `<div class="weigh-log-row"><span class="weigh-date">${entry.date}</span><span class="weigh-val">${entry.weight} lb, ${deltaStr}</span></div>`;
     }).join("");
+    const latest = log[log.length - 1];
+    const weeksLeft = daysBetween(today, DEC1_GOAL) / 7;
+    let paceHtml = '';
+    if (weeksLeft > 0){
+      const lbToLose = latest.weight - PRIMARY_GOAL;
+      paceHtml = lbToLose > 0
+        ? `<div class="pace-note">To hit ${PRIMARY_GOAL} lb by Dec 1: average <strong style="color:var(--gold);">${(lbToLose/weeksLeft).toFixed(2)} lb/week</strong> from here (${weeksLeft.toFixed(1)} weeks left).</div>`
+        : `<div class="pace-note">You're at or under your ${PRIMARY_GOAL} lb Dec 1 target already.</div>`;
+    }
+    logEl.innerHTML = chart + rows + paceHtml;
   }
+
+  const mlog = await getMeasureLog();
+  const mLogEl = document.getElementById('measure-log');
+  if (mlog.length === 0){
+    mLogEl.innerHTML = `<div class="weigh-empty">No measurements yet.</div>`;
+  } else {
+    const recentM = mlog.slice(-6).reverse();
+    const waistChart = mlog.filter(e=>e.waist).length >= 2 ? lineChartSvg(mlog.filter(e=>e.waist).slice(-12).map(e => ({value: e.waist}))) : '';
+    const rowsM = recentM.map(entry=>{
+      const parts = [];
+      if (entry.waist) parts.push(`waist ${entry.waist}"`);
+      if (entry.hips) parts.push(`hips ${entry.hips}"`);
+      return `<div class="weigh-log-row"><span class="weigh-date">${entry.date}</span><span class="weigh-val">${parts.join(', ')}</span></div>`;
+    }).join("");
+    mLogEl.innerHTML = waistChart + rowsM;
+  }
+
+  await renderWeeklyCheckpoints();
+}
+
+/* ---------- WEEKLY CHECKPOINTS (habits vs weight, week over week) ---------- */
+async function computeWeeklyRollups(numWeeks){
+  const start = new Date(today);
+  start.setDate(today.getDate() - today.getDay()); // this week's Sunday
+  const weeks = [];
+  for (let w = 0; w < numWeeks; w++){
+    const weekStart = new Date(start);
+    weekStart.setDate(start.getDate() - w*7);
+    const weekEnd = new Date(weekStart);
+    weekEnd.setDate(weekStart.getDate()+6);
+
+    let habitDays = 0, sessionDays = 0, dayCount = 0;
+    for (let i=0;i<7;i++){
+      const d = new Date(weekStart);
+      d.setDate(weekStart.getDate()+i);
+      if (d > today) continue;
+      dayCount++;
+      const h = await getHabits(dstr(d));
+      const checkedCount = HABIT_DEFS.filter(hd => h[hd.key]).length;
+      if (checkedCount >= 2) habitDays++;
+      if (h.strength) sessionDays++;
+    }
+    weeks.push({weekStart, weekEnd, habitDays, sessionDays, dayCount});
+  }
+
+  const log = await getWeightLog(); // ascending by date
+  function weightAsOf(dateKey){
+    let val = null;
+    for (const e of log){ if (e.date <= dateKey) val = e.weight; else break; }
+    return val;
+  }
+  weeks.reverse(); // oldest to newest, so deltas compute forward
+  let prevWeight = null;
+  weeks.forEach(wk => {
+    const capEnd = wk.weekEnd > today ? today : wk.weekEnd;
+    const w = weightAsOf(dstr(capEnd));
+    wk.weightAtEnd = w;
+    wk.weightChange = (prevWeight !== null && w !== null) ? (w - prevWeight) : null;
+    if (w !== null) prevWeight = w;
+  });
+  weeks.reverse(); // newest first for display
+  return weeks;
+}
+
+async function renderWeeklyCheckpoints(){
+  const container = document.getElementById('weekly-checkpoints');
+  if (!container) return;
+  const weeks = await computeWeeklyRollups(6);
+  container.innerHTML = weeks.map((wk, idx) => {
+    const rangeStr = `${wk.weekStart.toLocaleDateString('en-US',{month:'short',day:'numeric'})}–${wk.weekEnd.toLocaleDateString('en-US',{month:'short',day:'numeric'})}`;
+    const habitPct = wk.dayCount ? Math.round(100*wk.habitDays/wk.dayCount) : 0;
+    let weightStr = 'no weigh-in';
+    let weightClass = '';
+    if (wk.weightChange !== null){
+      const arrow = wk.weightChange < 0 ? '▼' : (wk.weightChange > 0 ? '▲' : '—');
+      weightStr = `${arrow} ${Math.abs(wk.weightChange).toFixed(1)} lb`;
+      weightClass = wk.weightChange < 0 ? 'wc-down' : (wk.weightChange > 0 ? 'wc-up' : '');
+    } else if (wk.weightAtEnd !== null){
+      weightStr = `${wk.weightAtEnd} lb logged`;
+    }
+    return `
+      <div class="week-check-row">
+        <div class="week-check-range">${idx===0 ? 'This week' : rangeStr}</div>
+        <div class="week-check-stats">
+          <span>${wk.habitDays}/${wk.dayCount||7} habit days</span>
+          <span>${wk.sessionDays} sessions</span>
+          <span class="${weightClass}">${weightStr}</span>
+        </div>
+      </div>`;
+  }).join('');
 }
 
 document.getElementById('weigh-save').addEventListener('click', async ()=>{
@@ -1107,6 +1401,24 @@ document.getElementById('weigh-save').addEventListener('click', async ()=>{
   filtered.sort((a,b)=> a.date.localeCompare(b.date));
   await saveWeightLog(filtered);
   input.value = '';
+  renderHabits();
+});
+
+document.getElementById('measure-save').addEventListener('click', async ()=>{
+  const waistInput = document.getElementById('waist-input');
+  const hipsInput = document.getElementById('hips-input');
+  const waist = parseFloat(waistInput.value);
+  const hips = parseFloat(hipsInput.value);
+  if (!waist && !hips) return;
+  const log = await getMeasureLog();
+  const filtered = log.filter(e => e.date !== todayKey);
+  const entry = {date: todayKey};
+  if (waist) entry.waist = waist;
+  if (hips) entry.hips = hips;
+  filtered.push(entry);
+  filtered.sort((a,b)=> a.date.localeCompare(b.date));
+  await saveMeasureLog(filtered);
+  waistInput.value = ''; hipsInput.value = '';
   renderHabits();
 });
 
@@ -1262,6 +1574,123 @@ async function seedProgressIfNeeded(){
   localSet(FLAG, true);
 }
 
+function renderPlan(){
+  const dec1 = new Date(2026, 11, 1);
+  const el = document.getElementById('dec1-countdown');
+  if (!el) return;
+  const days = daysBetween(today, dec1);
+  el.textContent = days >= 0 ? `${days} days to Dec 1` : `Dec 1 passed`;
+}
+
+/* ---------- REST TIMER ---------- */
+let timerRemaining = 90;
+let timerRunning = false;
+let timerHandle = null;
+function formatTime(s){ const m = Math.floor(s/60), sec = s%60; return m+':'+String(sec).padStart(2,'0'); }
+function playBeep(){
+  try{
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.connect(g); g.connect(ctx.destination);
+    o.frequency.value = 880; g.gain.value = 0.2;
+    o.start(); o.stop(ctx.currentTime + 0.3);
+  }catch(e){}
+}
+function timerHtml(){
+  return `
+    <div class="card">
+      <div class="section-label" style="margin-top:0;">Rest Timer</div>
+      <div class="timer-row">
+        <button class="timer-adj" id="timer-minus">−15s</button>
+        <div class="timer-display" id="timer-display">${formatTime(timerRemaining)}</div>
+        <button class="timer-adj" id="timer-plus">+15s</button>
+      </div>
+      <button class="weigh-btn" id="timer-start" style="width:100%; margin-top:10px;">${timerRunning ? 'Stop' : 'Start Rest Timer'}</button>
+    </div>`;
+}
+function wireTimer(container){
+  const startBtn = container.querySelector('#timer-start');
+  if (!startBtn) return;
+  container.querySelector('#timer-minus').addEventListener('click', ()=>{
+    timerRemaining = Math.max(15, timerRemaining - 15);
+    container.querySelector('#timer-display').textContent = formatTime(timerRemaining);
+  });
+  container.querySelector('#timer-plus').addEventListener('click', ()=>{
+    timerRemaining += 15;
+    container.querySelector('#timer-display').textContent = formatTime(timerRemaining);
+  });
+  startBtn.addEventListener('click', ()=>{
+    if (timerRunning){
+      clearInterval(timerHandle);
+      timerRunning = false;
+      startBtn.textContent = 'Start Rest Timer';
+      return;
+    }
+    timerRunning = true;
+    startBtn.textContent = 'Stop';
+    timerHandle = setInterval(()=>{
+      timerRemaining--;
+      const disp = document.getElementById('timer-display');
+      if (disp) disp.textContent = formatTime(timerRemaining);
+      if (timerRemaining <= 0){
+        clearInterval(timerHandle);
+        timerRunning = false;
+        playBeep();
+        timerRemaining = 90;
+        const btn = document.getElementById('timer-start');
+        if (btn) btn.textContent = 'Start Rest Timer';
+        const disp2 = document.getElementById('timer-display');
+        if (disp2) disp2.textContent = formatTime(timerRemaining);
+      }
+    }, 1000);
+  });
+}
+
+/* ---------- DAILY NOTES ---------- */
+async function notesHtml(dateKey){
+  const note = localGet('notes:'+dateKey) || '';
+  return `
+    <div class="card">
+      <div class="section-label" style="margin-top:0;">Notes</div>
+      <textarea class="notes-input" id="notes-textarea" data-datekey="${dateKey}" placeholder="How did it feel? Energy, soreness, anything worth remembering…">${note}</textarea>
+    </div>`;
+}
+function wireNotes(container){
+  const ta = container.querySelector('#notes-textarea');
+  if (!ta) return;
+  ta.addEventListener('change', ()=>{
+    localSet('notes:'+ta.dataset.datekey, ta.value);
+  });
+}
+
+/* ---------- NUTRITION / MEAL LOG ---------- */
+const MEAL_DEFS = [
+  {key:'breakfast', label:'Breakfast'},
+  {key:'lunch', label:'Lunch'},
+  {key:'dinner', label:'Dinner'},
+  {key:'snacks', label:'Snacks / other'},
+];
+function getMealLog(dateKey){ return localGet('meals:'+dateKey) || {}; }
+function setMealLog(dateKey, obj){ localSet('meals:'+dateKey, obj); }
+
+async function renderNutrition(){
+  const container = document.getElementById('meal-log');
+  if (!container) return;
+  const meals = getMealLog(todayKey);
+  container.innerHTML = MEAL_DEFS.map(def => `
+    <div class="meal-row">
+      <div class="section-label" style="margin:0 0 6px 0;">${def.label}</div>
+      <textarea class="notes-input meal-input" data-key="${def.key}" placeholder="What did you have?">${meals[def.key] || ''}</textarea>
+    </div>`).join('');
+  container.querySelectorAll('.meal-input').forEach(el=>{
+    el.addEventListener('change', ()=>{
+      const m = getMealLog(todayKey);
+      m[el.dataset.key] = el.value;
+      setMealLog(todayKey, m);
+    });
+  });
+}
+
 /* ---------- INIT ---------- */
 (async function init(){
   await seedProgressIfNeeded();
@@ -1269,6 +1698,7 @@ async function seedProgressIfNeeded(){
   await renderToday();
   await renderAhead();
   await renderHabits();
+  renderPlan();
 })();
 </script>
 </body>
